@@ -29,6 +29,8 @@
 - Reorganized the vignettes into customization, fitted-model workflows, and
   forest-data preparation guides. Added a supported-model overview and examples
   for marker sizes, CI truncation, panel widths, and directional labels.
+- `ggforestplot()` now accepts a source column in `point_shape` to vary marker
+  shapes across estimates and summary rows.
 
 # ggforestplotR 0.6.0
 

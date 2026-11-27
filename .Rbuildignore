@@ -25,6 +25,7 @@
 ^\.quarto-roaming/
 ^pkgdown$
 ^pkgdown/
+^paper($|/)
 ^cran-comments\.md$
 ^LICENSE\.md$
 ^\.pkg-lib$

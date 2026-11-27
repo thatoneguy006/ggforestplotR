@@ -25,8 +25,7 @@
 #'   `"estimate"` and `"summary"` rows draw points and intervals;
 #'   `"reference"`, `"header"`, and `"spacer"` rows occupy display space
 #'   without geometry. Existing `forest_data` objects define this internally.
-#'   Summary rows are currently drawn with the same point and interval geometry
-#'   as estimate rows; the row type is recorded for tables and downstream styling.
+#'   Use `point_shape` to distinguish summary markers.
 #' @param subgroup Optional column name defining hierarchical subgroup blocks.
 #'   Missing or empty values identify ordinary standalone estimates. Each
 #'   non-empty subgroup must form one contiguous block within a facet. This is
@@ -68,7 +67,12 @@
 #'   must be finite and non-negative on estimate and summary rows. Column-based
 #'   sizes use the standard ggplot2 size scale; customize them with
 #'   [ggplot2::scale_size_continuous()] or [ggplot2::scale_size_area()].
-#' @param point_shape Shape used for coefficient markers.
+#' @param point_shape A fixed marker shape or the name of a source column.
+#'   A matching column name takes precedence over a fixed character shape.
+#'   Numeric columns use shape codes from 0 to 25 directly. Character and
+#'   factor columns use a discrete shape scale, which can be customized with
+#'   [ggplot2::scale_shape_manual()]. Supply a shape value on every estimate
+#'   and summary row.
 #' @param linewidth Line width for confidence intervals.
 #' @param line_size Deprecated. Use `linewidth` instead.
 #' @param staple_width Width of the terminal staples on confidence interval
@@ -306,6 +310,7 @@ ggforestplot <- function(data,
   column_mapping <- metadata$column_mapping
   group_title <- default_group_table_header(forest_data)
   point_size_column <- resolve_point_size_column(forest_data, point_size)
+  point_shape_column <- resolve_point_shape_column(forest_data, point_shape)
 
   default_ref_line <- metadata$reference_value
 
@@ -627,21 +632,39 @@ ggforestplot <- function(data,
     )
   }
 
-  point_args <- list(
-    shape = point_shape,
-    position = dodge
-  )
+  point_args <- list(shape = point_shape, position = dodge)
+  point_aes <- list()
+
   if (is.null(point_size_column)) {
     point_args$size <- point_size
   } else {
+    point_aes$size <- rlang::expr(.data[[!!point_size_column]])
+  }
+
+  if (!is.null(point_shape_column)) {
+    point_args$shape <- NULL
+    point_aes$shape <- rlang::expr(.data[[!!point_shape_column]])
+    # Keep shape categories from changing the interval dodge positions.
+    dodge_group <- if (has_groups) "group" else "row_key"
+    point_aes$group <- rlang::expr(.data[[!!dodge_group]])
+  }
+
+  if (length(point_aes) > 0L) {
     # Use source values before CI clipping adds its own derived columns.
     point_args$data <- geometry_data
-    point_args$mapping <- ggplot2::aes(size = .data[[point_size_column]])
+    point_args$mapping <- ggplot2::aes(!!!point_aes)
   }
+
   p <- p + rlang::exec(ggplot2::geom_point, !!!point_args)
 
   if (!is.null(point_size_column)) {
     p <- p + ggplot2::labs(size = point_size)
+  }
+  if (!is.null(point_shape_column)) {
+    p <- p + ggplot2::labs(shape = point_shape)
+    if (is.numeric(geometry_data[[point_shape_column]])) {
+      p <- p + ggplot2::scale_shape_identity()
+    }
   }
 
   p <- p +

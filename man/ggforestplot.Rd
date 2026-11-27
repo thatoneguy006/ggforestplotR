@@ -114,7 +114,12 @@ must be finite and non-negative on estimate and summary rows. Column-based
 sizes use the standard ggplot2 size scale; customize them with
 \code{\link[ggplot2:scale_size_continuous]{ggplot2::scale_size_continuous()}} or \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}.}
 
-\item{point_shape}{Shape used for coefficient markers.}
+\item{point_shape}{A fixed marker shape or the name of a source column.
+A matching column name takes precedence over a fixed character shape.
+Numeric columns use shape codes from 0 to 25 directly. Character and
+factor columns use a discrete shape scale, which can be customized with
+\code{\link[ggplot2:scale_shape_manual]{ggplot2::scale_shape_manual()}}. Supply a shape value on every estimate
+and summary row.}
 
 \item{linewidth}{Line width for confidence intervals.}
 
@@ -187,8 +192,7 @@ data inherit this choice from \code{\link[=tidy_forest_model]{tidy_forest_model(
 \code{"estimate"} and \code{"summary"} rows draw points and intervals;
 \code{"reference"}, \code{"header"}, and \code{"spacer"} rows occupy display space
 without geometry. Existing \code{forest_data} objects define this internally.
-Summary rows are currently drawn with the same point and interval geometry
-as estimate rows; the row type is recorded for tables and downstream styling.}
+Use \code{point_shape} to distinguish summary markers.}
 
 \item{ref_color}{Deprecated. Use \code{ref_colour} instead.}
 
