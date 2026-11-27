@@ -125,15 +125,20 @@ unless they are mapped to \code{group}, \code{facet}, or \code{subgroup}, for ex
 
 The effect scale follows the estimate column chosen by \code{emmeans}:
 \itemize{
-\item Contrasts (\code{estimate}) are additive with a reference line at 0. On a log
+\item Contrasts (\code{estimate}) are additive. On a log
 or logit link they are log ratios or log odds ratios, and
 \code{exponentiate = TRUE} converts them to ratios.
 \item Back-transformed contrasts (\code{ratio} and \code{odds.ratio}) are ratios on a
-log10 axis with a reference line at 1.
+log10 axis.
 \item Marginal means (\code{emmean}, \code{response}, \code{rate}, and similar) have no null
 value, so no reference line is drawn. Probabilities (\code{prob}) use the
 probability scale.
 }
+
+For contrasts, the reference line shows the tested null on the plotted
+scale. If the summary omits the null, the line defaults to 0 for additive
+contrasts and 1 for ratios. If rows have different nulls, the plot omits
+the line. Use \code{reference_value} to set a common reference explicitly.
 
 Intervals and p-values reflect any multiplicity adjustment applied by
 \code{emmeans}, such as the Tukey adjustment used by \code{pairs()}.

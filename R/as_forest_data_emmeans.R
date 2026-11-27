@@ -22,14 +22,19 @@
 #'
 #' The effect scale follows the estimate column chosen by `emmeans`:
 #'
-#' * Contrasts (`estimate`) are additive with a reference line at 0. On a log
+#' * Contrasts (`estimate`) are additive. On a log
 #'   or logit link they are log ratios or log odds ratios, and
 #'   `exponentiate = TRUE` converts them to ratios.
 #' * Back-transformed contrasts (`ratio` and `odds.ratio`) are ratios on a
-#'   log10 axis with a reference line at 1.
+#'   log10 axis.
 #' * Marginal means (`emmean`, `response`, `rate`, and similar) have no null
 #'   value, so no reference line is drawn. Probabilities (`prob`) use the
 #'   probability scale.
+#'
+#' For contrasts, the reference line shows the tested null on the plotted
+#' scale. If the summary omits the null, the line defaults to 0 for additive
+#' contrasts and 1 for ratios. If rows have different nulls, the plot omits
+#' the line. Use `reference_value` to set a common reference explicitly.
 #'
 #' Intervals and p-values reflect any multiplicity adjustment applied by
 #' `emmeans`, such as the Tukey adjustment used by `pairs()`.
@@ -222,7 +227,7 @@ emmeans_scale <- function(table, estimate_name, link_name = NULL) {
   log_link <- link_name %in% c("log", "logit", "log odds ratio")
   odds_link <- link_name %in% c("logit", "log odds ratio")
 
-  switch(
+  scale <- switch(
     estimate_name,
     estimate = if (log_link) {
       result_scale("log", if (odds_link) "log(OR)" else "log(Ratio)")
@@ -249,6 +254,18 @@ emmeans_scale <- function(table, estimate_name, link_name = NULL) {
     rate = result_scale("identity", "Rate", reference_value = NULL),
     result_scale("identity", estimate_name, reference_value = NULL)
   )
+
+  if (!is.null(scale$reference_value)) {
+    # A grid variable named 'null' can precede the estimate. The test null
+    # belongs to the summary statistics that follow the estimate.
+    stats_columns <- seq.int(match("estimate", names(table)), ncol(table))
+    null <- table[stats_columns][["null"]]
+    if (!is.null(null)) {
+      null <- unique(null)
+      scale$reference_value <- if (length(null) == 1L && is.finite(null)) null
+    }
+  }
+  scale
 }
 
 emmeans_as_forest_data <- function(x,

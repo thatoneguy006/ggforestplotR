@@ -1,5 +1,10 @@
 # ggforestplotR 0.6.0.9000 (development version)
 
+## Bug Fixes
+
+- Forest plots of `emmeans` contrasts now draw the reference line at the
+  tested null, including after conversion between log and ratio scales (#53).
+
 ## Major Changes
 
 - `as_forest_data()`, `ggforestplot()`, and `bind_forest_models()` now integrate

@@ -56,6 +56,47 @@ test_that("pairs() contrasts are additive and keep adjusted tests", {
   expect_false(isTRUE(all.equal(unadjusted$conf.low, out$conf.low)))
 })
 
+test_that("contrast summaries use the tested null for the plot reference", {
+  skip_if_not_installed("emmeans")
+
+  fit <- stats::lm(breaks ~ tension, data = warpbreaks)
+  contrasts <- pairs(emmeans::emmeans(fit, ~ tension))
+  results <- summary(contrasts, infer = TRUE, null = 5)
+  out <- as_forest_data(results)
+
+  expect_equal(forest_metadata(out)$reference_value, 5)
+  expect_equal(out$p.value, results$p.value)
+  layers <- ggplot2::ggplot_build(ggforestplot(results))$data
+  lines <- Filter(function(layer) "xintercept" %in% names(layer), layers)
+  expect_length(lines, 1L)
+  expect_equal(lines[[1L]]$xintercept, 5)
+
+  hidden <- as_forest_data(results, reference_value = NULL)
+  expect_null(forest_metadata(hidden)$reference_value)
+  mixed <- summary(contrasts, infer = TRUE, null = c(0, 1, 2))
+  expect_null(forest_metadata(as_forest_data(mixed))$reference_value)
+  override <- as_forest_data(mixed, reference_value = 3)
+  expect_equal(forest_metadata(override)$reference_value, 3)
+  expect_equal(override$p.value, mixed$p.value)
+})
+
+test_that("contrast nulls follow the estimates between log and ratio scales", {
+  skip_if_not_installed("emmeans")
+
+  fit <- stats::glm(
+    breaks ~ tension, data = warpbreaks, family = stats::poisson()
+  )
+  contrasts <- pairs(emmeans::emmeans(fit, ~ tension))
+  link <- summary(contrasts, infer = TRUE, null = log(2))
+  response <- summary(contrasts, infer = TRUE, null = log(2), type = "response")
+
+  expect_equal(forest_metadata(as_forest_data(response))$reference_value, 2)
+  ratios <- as_forest_data(link, exponentiate = TRUE)
+  logs <- as_forest_data(response, exponentiate = FALSE)
+  expect_equal(forest_metadata(ratios)$reference_value, 2)
+  expect_equal(forest_metadata(logs)$reference_value, log(2))
+})
+
 test_that("logit contrasts convert between log odds ratios and odds ratios", {
   skip_if_not_installed("emmeans")
 
