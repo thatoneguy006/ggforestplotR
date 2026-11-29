@@ -33,38 +33,11 @@
                                   tab_spanner = NULL) {
   position <- match.arg(position)
 
-  if (!inherits(plot, "ggplot")) {
-    abort_forest(
-      "`plot` must be a ggplot object created by `ggforestplot()`.",
-      class = "ggforestplotR_invalid_table"
-    )
-  }
-
-  state <- plot$ggforestplotR_state
-
-  if (is.null(state)) {
-    abort_forest(
-      "`plot` must be created by `ggforestplot()` before calling `add_forest_table()`.",
-      class = "ggforestplotR_invalid_table"
-    )
-  }
-
-  source_forest_data <- if (is.null(state$full_forest_data)) {
-    state$forest_data
-  } else {
-    state$full_forest_data
-  }
+  state <- forest_table_state(plot, "add_forest_table")
+  source_forest_data <- state$full_forest_data %||% state$forest_data
   state <- align_forest_state_to_plot_y_scale(state, plot)
   plot <- align_forest_row_layers_to_state(plot, state)
-  display_data <- if (is.null(state$display_data)) {
-    state$forest_data
-  } else {
-    state$display_data
-  }
-
-  if (is.null(digits)) {
-    digits <- 2
-  }
+  display_data <- state$display_data %||% state$forest_data
 
   digits <- resolve_table_digits(
     digits = digits,
@@ -73,13 +46,7 @@
     p_digits = p_digits
   )
 
-  if (is.null(estimate_label)) {
-    estimate_label <- state$defaults$estimate_label
-  }
-
-  if (is.null(estimate_label)) {
-    estimate_label <- "Estimate"
-  }
+  estimate_label <- estimate_label %||% state$defaults$estimate_label %||% "Estimate"
 
   text_style <- resolve_forest_text_style(
     inherited = state$table_text_style, overrides = text_style
@@ -89,21 +56,10 @@
   header_fontface <- text_style$header_fontface
   header_family <- text_style$header_family
 
-  if (is.null(striped_rows)) {
-    striped_rows <- isTRUE(state$defaults$striped_rows)
-  }
-
-  if (is.null(stripe_fill)) {
-    stripe_fill <- state$defaults$stripe_fill
-  }
-
-  if (is.null(stripe_colour)) {
-    stripe_colour <- state$defaults$stripe_colour
-  }
-
-  if (is.null(stripe_alpha)) {
-    stripe_alpha <- state$defaults$stripe_alpha
-  }
+  striped_rows <- striped_rows %||% isTRUE(state$defaults$striped_rows)
+  stripe_fill <- stripe_fill %||% state$defaults$stripe_fill
+  stripe_colour <- stripe_colour %||% state$defaults$stripe_colour
+  stripe_alpha <- stripe_alpha %||% state$defaults$stripe_alpha
 
   table_columns <- if (is.null(columns)) {
     default_forest_table_columns(source_forest_data)
@@ -173,7 +129,7 @@
     text_size = text_size,
     header_text_size = header_text_size,
     header_fontface = header_fontface,
-    header_family = if (is.null(header_family)) "" else header_family
+    header_family = header_family %||% ""
   )
   has_subgroup_mapping <- is.character(state$column_mapping) &&
     "subgroup" %in% names(state$column_mapping)
@@ -216,11 +172,7 @@
     header_text_size = header_text_size,
     header_fontface = header_fontface,
     header_family = header_family,
-    dodge_width = if (is.null(state$defaults$dodge_width)) {
-      0.6
-    } else {
-      state$defaults$dodge_width
-    }
+    dodge_width = state$defaults$dodge_width %||% 0.6
   )
 
   combine_forest_plot_and_table(

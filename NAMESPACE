@@ -41,4 +41,7 @@ importFrom(ggplot2,
   element_grob,
   ggplot_add
 )
-importFrom(rlang,.data)
+importFrom(rlang,
+  "%||%",
+  .data
+)

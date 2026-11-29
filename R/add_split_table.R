@@ -28,38 +28,11 @@
                                  align_headers = TRUE,
                                  cell_formatters = NULL,
                                  tab_spanner = NULL) {
-  if (!inherits(plot, "ggplot")) {
-    abort_forest(
-      "`plot` must be a ggplot object created by `ggforestplot()`.",
-      class = "ggforestplotR_invalid_table"
-    )
-  }
-
-  state <- plot$ggforestplotR_state
-
-  if (is.null(state)) {
-    abort_forest(
-      "`plot` must be created by `ggforestplot()` before calling `add_split_table()`.",
-      class = "ggforestplotR_invalid_table"
-    )
-  }
-
-  source_forest_data <- if (is.null(state$full_forest_data)) {
-    state$forest_data
-  } else {
-    state$full_forest_data
-  }
+  state <- forest_table_state(plot, "add_split_table")
+  source_forest_data <- state$full_forest_data %||% state$forest_data
   state <- align_forest_state_to_plot_y_scale(state, plot)
   plot <- align_forest_row_layers_to_state(plot, state)
-  display_data <- if (is.null(state$display_data)) {
-    state$forest_data
-  } else {
-    state$display_data
-  }
-
-  if (is.null(digits)) {
-    digits <- 2
-  }
+  display_data <- state$display_data %||% state$forest_data
 
   digits <- resolve_table_digits(
     digits = digits,
@@ -68,13 +41,7 @@
     p_digits = p_digits
   )
 
-  if (is.null(estimate_label)) {
-    estimate_label <- state$defaults$estimate_label
-  }
-
-  if (is.null(estimate_label)) {
-    estimate_label <- "Estimate"
-  }
+  estimate_label <- estimate_label %||% state$defaults$estimate_label %||% "Estimate"
 
   text_style <- resolve_forest_text_style(
     inherited = state$table_text_style, overrides = text_style
@@ -84,26 +51,14 @@
   header_fontface <- text_style$header_fontface
   header_family <- text_style$header_family
 
-  if (is.null(striped_rows)) {
-    striped_rows <- isTRUE(state$defaults$striped_rows)
-  }
+  striped_rows <- striped_rows %||% isTRUE(state$defaults$striped_rows)
+  stripe_fill <- stripe_fill %||% state$defaults$stripe_fill
+  stripe_colour <- stripe_colour %||% state$defaults$stripe_colour
+  stripe_alpha <- stripe_alpha %||% state$defaults$stripe_alpha
 
-  if (is.null(stripe_fill)) {
-    stripe_fill <- state$defaults$stripe_fill
-  }
-
-  if (is.null(stripe_colour)) {
-    stripe_colour <- state$defaults$stripe_colour
-  }
-
-  if (is.null(stripe_alpha)) {
-    stripe_alpha <- state$defaults$stripe_alpha
-  }
-
-  default_left <- default_split_left_columns(source_forest_data)
-  default_right <- default_split_right_columns(source_forest_data)
-  resolved_left <- if (is.null(left_columns)) default_left else normalize_table_columns(left_columns, data = source_forest_data)
-  resolved_right <- if (is.null(right_columns)) default_right else normalize_table_columns(right_columns, data = source_forest_data)
+  resolved_left <- normalize_table_columns(left_columns, data = source_forest_data) %||%
+    default_split_left_columns(source_forest_data)
+  resolved_right <- normalize_table_columns(right_columns, data = source_forest_data) %||% "estimate"
 
   if (length(resolved_left) == 0L) {
     abort_forest(
@@ -150,69 +105,42 @@
     )
   }
 
-  left_spec <- build_forest_table_data(
-    source_forest_data,
-    term_header = term_header,
-    n_header = n_header,
-    events_header = events_header,
-    estimate_label = estimate_label,
-    p_header = p_header,
-    column_labels = column_labels,
-    estimate_digits = digits$estimate_digits,
-    interval_digits = digits$interval_digits,
-    p_digits = digits$p_digits,
-    estimate_fmt = estimate_fmt,
-    ci_fmt = ci_fmt,
-    sig_stars = sig_stars,
-    formatters = formatters,
-    cell_formatters = cell_formatters,
-    reference_text = reference_text,
-    columns = resolved_left,
-    display_data = display_data
-  )
-
-  right_spec <- build_forest_table_data(
-    source_forest_data,
-    term_header = term_header,
-    n_header = n_header,
-    events_header = events_header,
-    estimate_label = estimate_label,
-    p_header = p_header,
-    column_labels = column_labels,
-    estimate_digits = digits$estimate_digits,
-    interval_digits = digits$interval_digits,
-    p_digits = digits$p_digits,
-    estimate_fmt = estimate_fmt,
-    ci_fmt = ci_fmt,
-    sig_stars = sig_stars,
-    formatters = formatters,
-    cell_formatters = cell_formatters,
-    reference_text = reference_text,
-    columns = resolved_right,
-    display_data = display_data
-  )
+  build_spec <- function(columns, side, spanners) {
+    spec <- build_forest_table_data(
+      source_forest_data,
+      term_header = term_header,
+      n_header = n_header,
+      events_header = events_header,
+      estimate_label = estimate_label,
+      p_header = p_header,
+      column_labels = column_labels,
+      estimate_digits = digits$estimate_digits,
+      interval_digits = digits$interval_digits,
+      p_digits = digits$p_digits,
+      estimate_fmt = estimate_fmt,
+      ci_fmt = ci_fmt,
+      sig_stars = sig_stars,
+      formatters = formatters,
+      cell_formatters = cell_formatters,
+      reference_text = reference_text,
+      columns = columns,
+      display_data = display_data
+    )
+    spec$spanners <- spanners
+    spec$text_style <- text_style
+    layout_split_table_spec(
+      spec,
+      text_size = text_size,
+      header_text_size = header_text_size,
+      header_fontface = header_fontface,
+      header_family = header_family %||% "",
+      alignment = side
+    )
+  }
 
   spanners <- resolve_table_spanners(tab_spanner, list(resolved_left, resolved_right))
-  left_spec$spanners <- spanners[[1L]]
-  right_spec$spanners <- spanners[[2L]]
-  left_spec$text_style <- text_style
-  left_spec <- layout_split_table_spec(
-    left_spec,
-    text_size = text_size,
-    header_text_size = header_text_size,
-    header_fontface = header_fontface,
-    header_family = if (is.null(header_family)) "" else header_family,
-    alignment = "left"
-  )
-  right_spec$text_style <- text_style
-  right_spec <- layout_split_table_spec(
-    right_spec,
-    text_size = text_size,
-    header_text_size = header_text_size,
-    header_fontface = header_fontface,
-    header_family = if (is.null(header_family)) "" else header_family,
-    alignment = "right"
-  )
+  left_spec <- build_spec(resolved_left, "left", spanners[[1L]])
+  right_spec <- build_spec(resolved_right, "right", spanners[[2L]])
 
   if (!is.null(align)) {
     n_left <- length(left_spec$column_keys)
@@ -234,55 +162,31 @@
     right_width <- plot_width * split_table_width_multiplier(length(right_spec$column_keys))
   }
 
-  left_plot <- build_forest_table_plot(
-    table_spec = left_spec,
-    stripe_data = state$stripe_data,
-    has_groupings = state$has_groupings,
-    facet_strip_position = state$facet_strip_position,
-    table_position = "left",
-    striped_rows = striped_rows,
-    stripe_fill = stripe_fill,
-    stripe_colour = stripe_colour,
-    stripe_alpha = stripe_alpha,
-    text_size = text_size,
-    grid_lines = FALSE,
-    plot_margin = ggplot2::margin(5.5, 0, 5.5, 5.5),
-    text_hjust = 0,
-    header_hjust = 0,
-    header_text_size = header_text_size,
-    header_fontface = header_fontface,
-    header_family = header_family,
-    dodge_width = if (is.null(state$defaults$dodge_width)) {
-      0.6
-    } else {
-      state$defaults$dodge_width
-    }
-  )
+  build_panel <- function(spec, side, hjust, margin) {
+    build_forest_table_plot(
+      table_spec = spec,
+      stripe_data = state$stripe_data,
+      has_groupings = state$has_groupings,
+      facet_strip_position = state$facet_strip_position,
+      table_position = side,
+      striped_rows = striped_rows,
+      stripe_fill = stripe_fill,
+      stripe_colour = stripe_colour,
+      stripe_alpha = stripe_alpha,
+      text_size = text_size,
+      grid_lines = FALSE,
+      plot_margin = margin,
+      text_hjust = hjust,
+      header_hjust = hjust,
+      header_text_size = header_text_size,
+      header_fontface = header_fontface,
+      header_family = header_family,
+      dodge_width = state$defaults$dodge_width %||% 0.6
+    )
+  }
 
-  right_plot <- build_forest_table_plot(
-    table_spec = right_spec,
-    stripe_data = state$stripe_data,
-    has_groupings = state$has_groupings,
-    facet_strip_position = state$facet_strip_position,
-    table_position = "right",
-    striped_rows = striped_rows,
-    stripe_fill = stripe_fill,
-    stripe_colour = stripe_colour,
-    stripe_alpha = stripe_alpha,
-    text_size = text_size,
-    grid_lines = FALSE,
-    plot_margin = ggplot2::margin(5.5, 5.5, 5.5, 0),
-    text_hjust = 1,
-    header_hjust = 1,
-    header_text_size = header_text_size,
-    header_fontface = header_fontface,
-    header_family = header_family,
-    dodge_width = if (is.null(state$defaults$dodge_width)) {
-      0.6
-    } else {
-      state$defaults$dodge_width
-    }
-  )
+  left_plot <- build_panel(left_spec, "left", 0, ggplot2::margin(5.5, 0, 5.5, 5.5))
+  right_plot <- build_panel(right_spec, "right", 1, ggplot2::margin(5.5, 5.5, 5.5, 0))
 
   plot_theme_args <- list(
     axis.text.y = ggplot2::element_blank(),
@@ -304,16 +208,10 @@
 
   plot_out <- plot + rlang::exec(ggplot2::theme, !!!plot_theme_args)
 
-  left_spec$content_width <- left_width
-  right_spec$content_width <- right_width
-
-  combine_split_forest_plot(
-    plot = plot_out,
-    left_table = left_plot,
-    right_table = right_plot,
-    left_spec = left_spec,
-    right_spec = right_spec,
-    plot_width = plot_width
+  wrap_forest_composition(
+    list(left_plot, plot_out, right_plot),
+    widths = c(left_width, plot_width, right_width),
+    plot = plot_out
   )
 }
 

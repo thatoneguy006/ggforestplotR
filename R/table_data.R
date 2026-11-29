@@ -101,9 +101,10 @@ build_forest_table_data <- function(data,
     used_storage_names <- c(used_storage_names, stored_name)
   }
 
+  rows_by_key <- split(seq_len(nrow(display_data)), display_data$row_key)
   for (i in seq_along(row_levels)) {
     row_key <- row_levels[[i]]
-    idx <- which(as.character(display_data$row_key) == row_key)
+    idx <- rows_by_key[[i]]
 
     if (length(idx) == 0L) next
 
@@ -624,13 +625,7 @@ has_table_values <- function(data, column) {
 }
 
 default_forest_table_columns <- function(data) {
-  c(
-    "term",
-    if (has_table_values(data, "group")) "group",
-    if (has_table_values(data, "n")) "n",
-    if (has_table_values(data, "events")) "events",
-    "estimate"
-  )
+  c(default_split_left_columns(data), "estimate")
 }
 
 default_split_left_columns <- function(data) {
@@ -640,10 +635,6 @@ default_split_left_columns <- function(data) {
     if (has_table_values(data, "n")) "n",
     if (has_table_values(data, "events")) "events"
   )
-}
-
-default_split_right_columns <- function(data) {
-  "estimate"
 }
 
 default_group_table_header <- function(data) {

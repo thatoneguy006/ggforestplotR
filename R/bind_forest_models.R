@@ -11,7 +11,7 @@ bind_model_frames <- function(parts) {
     missing <- setdiff(all_names, names(part))
 
     for (column in missing) {
-      part[[column]] <- NA
+      part[[column]] <- rep(NA, nrow(part))
     }
 
     part[all_names]
@@ -155,13 +155,7 @@ bind_forest_models <- function(models,
   }
 
   reference_values <- purrr::map(metadata, "reference_value")
-  compatible_references <- vapply(
-    reference_values[-1L],
-    identical,
-    logical(1),
-    reference_values[[1L]]
-  )
-  if (length(compatible_references) > 0L && !all(compatible_references)) {
+  if (!all(vapply(reference_values, identical, logical(1), reference_values[[1L]]))) {
     abort_forest(
       "All bound models must use the same reference value.",
       class = "ggforestplotR_invalid_models"
@@ -197,12 +191,7 @@ bind_forest_models <- function(models,
   }
 
   column_mappings <- purrr::map(metadata, "column_mapping")
-  same_mapping <- length(column_mappings) == 1L || all(vapply(
-    column_mappings[-1L],
-    identical,
-    logical(1),
-    column_mappings[[1L]]
-  ))
+  same_mapping <- all(vapply(column_mappings, identical, logical(1), column_mappings[[1L]]))
   column_mapping <- if (same_mapping) column_mappings[[1L]] else {
     stats::setNames(column_mappings, model_labels)
   }
@@ -227,5 +216,5 @@ bind_forest_models <- function(models,
 
   out <- new_forest_data(out, bound_metadata)
   class(out) <- unique(c("ggforestplot_bound_models", class(out)))
-  set_forest_metadata(out, bound_metadata)
+  out
 }

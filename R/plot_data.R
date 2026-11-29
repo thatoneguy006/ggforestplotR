@@ -138,7 +138,7 @@ assign_hierarchical_row_keys <- function(data, has_groupings) {
 #' Build axis label lookup: row_key -> display label.
 #' @keywords internal
 #' @noRd
-build_axis_labels <- function(data, has_groupings) {
+build_axis_labels <- function(data) {
   stopifnot("display_label" %in% names(data))
   row_levels <- levels(data$row_key)
   first_rows <- match(row_levels, as.character(data$row_key))
@@ -392,13 +392,10 @@ build_separate_lines <- function(data, has_groupings) {
 
     row_keys <- levels(data$row_key)[levels(data$row_key) %in% data$row_key[idx]]
 
-    # Map each row_key to its separate_groups value
-    sep_groups <- vapply(row_keys, function(rk) {
-      row_idx <- idx[as.character(data$row_key[idx]) == rk]
-      vals <- unique(data$separate_groups[row_idx])
-      vals <- vals[!is.na(vals) & nzchar(vals)]
-      if (length(vals) == 0L) NA_character_ else vals[1L]
-    }, character(1))
+    # Use the first non-empty separator group on each displayed row.
+    groups <- data$separate_groups[idx]
+    present <- !is.na(groups) & nzchar(groups)
+    sep_groups <- as.character(groups[present])[match(row_keys, data$row_key[idx][present])]
 
     runs <- rle(sep_groups)
     ends <- cumsum(runs$lengths)
@@ -475,7 +472,7 @@ build_forest_plot_data <- function(data) {
 
   stripe_data <- build_stripe_rectangles(plot_data, has_groupings)
   separator_data <- build_separate_lines(plot_data, has_groupings)
-  axis_labels <- build_axis_labels(plot_data, has_groupings)
+  axis_labels <- build_axis_labels(plot_data)
   plot_data$.forest_source_row <- NULL
   plot_data$.display_identity <- NULL
 
