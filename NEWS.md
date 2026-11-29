@@ -7,6 +7,10 @@
 
 ## Major Changes
 
+- `add_forest_table()` and `add_split_table()` accept `align` to set the
+  horizontal alignment of cells and headers globally or by column. Use
+  `align_headers = FALSE` to align only the body (#54).
+
 - `as_forest_data()`, `ggforestplot()`, and `bind_forest_models()` now integrate
   with common post-estimation packages (#8):
   

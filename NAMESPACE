@@ -19,6 +19,7 @@ S3method(as_forest_data,parameters_model)
 S3method(as_forest_data,predictions)
 S3method(as_forest_data,slopes)
 S3method(as_forest_data,summary_emm)
+S3method(element_grob,forest_column_headers)
 S3method(ggplot_add,ScaleContinuousPosition)
 S3method(ggplot_add,ScaleDiscretePosition)
 S3method(ggplot_add,ggforestplot_favors_adder)
@@ -35,5 +36,8 @@ export(forest_metadata)
 export(forest_theme)
 export(ggforestplot)
 export(tidy_forest_model)
-importFrom(ggplot2,ggplot_add)
+importFrom(ggplot2,
+  element_grob,
+  ggplot_add
+)
 importFrom(rlang,.data)

@@ -25,7 +25,9 @@
                                   grid_line_linetype = 1,
                                   table_width = NULL,
                                   plot_width = NULL,
-                                  text_style = NULL) {
+                                  text_style = NULL,
+                                  align = NULL,
+                                  align_headers = TRUE) {
   position <- match.arg(position)
 
   if (!inherits(plot, "ggplot")) {
@@ -169,7 +171,10 @@
   )
   has_subgroup_mapping <- is.character(state$column_mapping) &&
     "subgroup" %in% names(state$column_mapping)
-  if (isTRUE(has_subgroup_mapping)) {
+  if (!is.null(align)) {
+    hjust <- resolve_table_hjust(align, length(table_spec$column_keys))
+    table_spec <- align_table_cells(table_spec, hjust, 0.5, align_headers)
+  } else if (isTRUE(has_subgroup_mapping)) {
     table_spec <- left_align_center_table_columns(
       table_spec,
       columns = intersect(table_columns, row_label_columns)
@@ -237,6 +242,12 @@
 #'   table includes `"group"`; omit it from an explicit selection to hide it.
 #'   Its header defaults to the source column supplied through `group =` for
 #'   data frames and to `"Model"` for [bind_forest_models()] output.
+#' @param align Horizontal alignment of body cells, including subgroup rows.
+#'   Supply one of `"left"`, `"center"`, or `"right"` for all columns, or
+#'   one value per displayed column in order.
+#'   `NULL` uses the default layout.
+#' @param align_headers If `TRUE` (default), column headers follow `align`.
+#'   Set to `FALSE` to apply `align` only to the table body.
 #' @param term_header Deprecated. Use the corresponding entry in
 #'   `column_labels`, such as `column_labels = c(term = "Variable")`.
 #' @param n_header Deprecated. Use
@@ -334,6 +345,7 @@
 #'   p,
 #'   position = "left",
 #'   columns = c("term", "n", "estimate", "p"),
+#'   align = c("left", "right", "center", "right"),
 #'   estimate_label = "Beta"
 #' )
 #'
@@ -386,7 +398,10 @@ add_forest_table <- function(plot = NULL,
                              row_header_text_size = NULL,
                              row_header_fontface = NULL,
                              row_header_family = NULL,
-                             row_header_colour = NULL) {
+                             row_header_colour = NULL,
+                             align = NULL,
+                             align_headers = TRUE) {
+  validate_align_headers(align_headers)
   text_style <- forest_text_settings(
     text_size = text_size,
     header_text_size = header_text_size,
@@ -430,6 +445,8 @@ add_forest_table <- function(plot = NULL,
 
   adder <- structure(
     list(
+      align = align,
+      align_headers = align_headers,
       position = position,
       columns = columns,
       term_header = term_header,

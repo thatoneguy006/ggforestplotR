@@ -241,6 +241,40 @@ layout_center_table_spec <- function(table_spec,
   table_spec
 }
 
+resolve_table_hjust <- function(align, n_columns) {
+  choices <- c(left = 0, center = 0.5, right = 1)
+  if (!is.character(align) || !is.null(dim(align)) ||
+      !length(align) %in% c(1L, n_columns) || !all(align %in% names(choices))) {
+    abort_forest(
+      paste0("`align` must contain one value or one per displayed column (",
+             n_columns, "), chosen from 'left', 'center', and 'right'."),
+      class = "ggforestplotR_invalid_table"
+    )
+  }
+  rep_len(unname(choices[align]), n_columns)
+}
+
+validate_align_headers <- function(align_headers) {
+  if (!rlang::is_bool(align_headers)) {
+    abort_forest("`align_headers` must be TRUE or FALSE.",
+                 class = "ggforestplotR_invalid_table")
+  }
+}
+
+align_table_cells <- function(table_spec, hjust, default_hjust, align_headers) {
+  # Use the same displayed edges as the original column and its header.
+  positions <- table_spec$positions +
+    (hjust - default_hjust) * table_spec$displayed_column_widths
+  index <- match(table_spec$table_data$column_key, table_spec$column_keys)
+  table_spec$table_data$column_position <- positions[index]
+  table_spec$table_data$text_hjust <- hjust[index]
+  if (align_headers) {
+    table_spec$header_positions <- positions
+    table_spec$header_hjust <- hjust
+  }
+  table_spec
+}
+
 left_align_center_table_columns <- function(table_spec,
                                             columns,
                                             inset = 0.02) {
@@ -443,6 +477,20 @@ build_forest_table_plot <- function(table_spec,
     )
   }
 
+  if (!is.null(table_spec$header_hjust)) {
+    header_hjust <- table_spec$header_hjust
+  }
+  header_element <- ggplot2::element_text(
+    face = header_fontface, family = header_family, size = header_text_size,
+    colour = text_style$header_colour, hjust = header_hjust[[1L]],
+    margin = ggplot2::margin(b = 0)
+  )
+  if (length(unique(header_hjust)) > 1L) {
+    # Axis theme elements use scalar justification. Supply per-label values
+    # to the text grob when ggplot2 draws a mixed-alignment header.
+    class(header_element) <- c("forest_column_headers", class(header_element))
+    attr(header_element, "column_hjust") <- header_hjust
+  }
   p <- p +
     text_layers +
     ggplot2::scale_x_continuous(
@@ -461,14 +509,7 @@ build_forest_table_plot <- function(table_spec,
       axis.title = ggplot2::element_blank(),
       axis.text.y = ggplot2::element_blank(),
       axis.text.x.bottom = ggplot2::element_blank(),
-      axis.text.x.top = ggplot2::element_text(
-        face = header_fontface,
-        family = header_family,
-        size = header_text_size,
-        colour = text_style$header_colour,
-        hjust = header_hjust,
-        margin = ggplot2::margin(b = 0)
-      ),
+      axis.text.x.top = header_element,
       axis.ticks = ggplot2::element_blank(),
       panel.grid.major.y = ggplot2::element_blank(),
       panel.grid.major.x = ggplot2::element_blank(),
@@ -491,6 +532,12 @@ build_forest_table_plot <- function(table_spec,
   }
 
   p
+}
+
+#' @importFrom ggplot2 element_grob
+#' @export
+element_grob.forest_column_headers <- function(element, ...) {
+  NextMethod(hjust = attr(element, "column_hjust"))
 }
 
 # Build independent layers with all mappings declared before construction.

@@ -22,7 +22,9 @@
                                  left_width = NULL,
                                  plot_width = NULL,
                                  right_width = NULL,
-                                 text_style = NULL) {
+                                 text_style = NULL,
+                                 align = NULL,
+                                 align_headers = TRUE) {
   if (!inherits(plot, "ggplot")) {
     abort_forest(
       "`plot` must be a ggplot object created by `ggforestplot()`.",
@@ -202,6 +204,14 @@
     alignment = "right"
   )
 
+  if (!is.null(align)) {
+    n_left <- length(left_spec$column_keys)
+    n_right <- length(right_spec$column_keys)
+    hjust <- resolve_table_hjust(align, n_left + n_right)
+    left_spec <- align_table_cells(left_spec, utils::head(hjust, n_left), 0, align_headers)
+    right_spec <- align_table_cells(right_spec, utils::tail(hjust, n_right), 1, align_headers)
+  }
+
   if (is.null(plot_width)) {
     plot_width <- 2.5
   }
@@ -317,6 +327,12 @@
 #'   `"ci"`, and `"p"`, arbitrary original dataframe columns, or numeric positions in
 #'   the supplied data. `"conf.low"` and `"conf.high"` are accepted as aliases
 #'   for `"ci"`.
+#' @param align Horizontal alignment of body cells, including subgroup rows.
+#'   Supply one of `"left"`, `"center"`, or `"right"` for all columns, or
+#'   one value per displayed column in order. List left columns first, then right.
+#'   `NULL` uses the default layout.
+#' @param align_headers If `TRUE` (default), column headers follow `align`.
+#'   Set to `FALSE` to apply `align` only to the table body.
 #' @param term_header Deprecated. Use the corresponding entry in
 #'   `column_labels`, such as `column_labels = c(term = "Variable")`.
 #' @param n_header Deprecated. Use
@@ -414,6 +430,7 @@
 #'   p,
 #'   left_columns = c("term", "n"),
 #'   right_columns = c("estimate", "p"),
+#'   align = c("left", "right", "center", "right"),
 #'   estimate_label = "HR"
 #' )
 #'
@@ -462,7 +479,10 @@ add_split_table <- function(plot = NULL,
                             row_header_text_size = NULL,
                             row_header_fontface = NULL,
                             row_header_family = NULL,
-                            row_header_colour = NULL) {
+                            row_header_colour = NULL,
+                            align = NULL,
+                            align_headers = TRUE) {
+  validate_align_headers(align_headers)
   text_style <- forest_text_settings(
     text_size = text_size,
     header_text_size = header_text_size,
@@ -494,6 +514,8 @@ add_split_table <- function(plot = NULL,
 
   adder <- structure(
     list(
+      align = align,
+      align_headers = align_headers,
       left_columns = left_columns,
       right_columns = right_columns,
       term_header = term_header,

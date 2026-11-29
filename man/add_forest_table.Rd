@@ -48,7 +48,9 @@ add_forest_table(
   row_header_text_size = NULL,
   row_header_fontface = NULL,
   row_header_family = NULL,
-  row_header_colour = NULL
+  row_header_colour = NULL,
+  align = NULL,
+  align_headers = TRUE
 )
 }
 \arguments{
@@ -169,6 +171,14 @@ Size is in millimeters. NULL inherits the corresponding body setting.}
 
 \item{row_header_text_size, row_header_fontface, row_header_family, row_header_colour}{Text styling for section and generated subgroup header rows, distinct from
 column headers. Size is in millimeters. NULL inherits body styling.}
+
+\item{align}{Horizontal alignment of body cells, including subgroup rows.
+Supply one of \code{"left"}, \code{"center"}, or \code{"right"} for all columns, or
+one value per displayed column in order.
+\code{NULL} uses the default layout.}
+
+\item{align_headers}{If \code{TRUE} (default), column headers follow \code{align}.
+Set to \code{FALSE} to apply \code{align} only to the table body.}
 }
 \value{
 A patchwork-composed plot containing the forest plot and side
@@ -199,6 +209,7 @@ add_forest_table(
   p,
   position = "left",
   columns = c("term", "n", "estimate", "p"),
+  align = c("left", "right", "center", "right"),
   estimate_label = "Beta"
 )
 
