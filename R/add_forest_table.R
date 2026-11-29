@@ -26,6 +26,7 @@
                                   table_width = NULL,
                                   plot_width = NULL,
                                   text_style = NULL,
+                                  sig_stars = FALSE,
                                   align = NULL,
                                   align_headers = TRUE) {
   position <- match.arg(position)
@@ -156,6 +157,7 @@
     p_digits = digits$p_digits,
     estimate_fmt = estimate_fmt,
     ci_fmt = ci_fmt,
+    sig_stars = sig_stars,
     formatters = formatters,
     reference_text = reference_text,
     columns = table_columns,
@@ -269,6 +271,9 @@
 #'   and `p_digits` for separate control.
 #' @param estimate_digits Number of digits used for point estimates.
 #' @param interval_digits Number of digits used for confidence interval bounds.
+#' @param sig_stars Logical. If TRUE, append significance stars to the formatted
+#'   estimate wherever `{estimate}` appears. Uses the same unrounded p-value
+#'   thresholds as [ggforestplot()] independently of the plot setting.
 #' @param p_digits Number of digits used for p-values.
 #' @param estimate_fmt Format string for the estimate column. Use
 #'   `{estimate}`, `{conf.low}`, and `{conf.high}` as placeholders. The
@@ -349,7 +354,8 @@
 #'   estimate_label = "Beta"
 #' )
 #'
-#' ggforestplot(coefs, n = "sample_size", p.value = "p_value") +
+#' # Show significance stars on the points only.
+#' ggforestplot(coefs, n = "sample_size", p.value = "p_value", sig_stars = TRUE) +
 #'   add_forest_table(
 #'     position = "right",
 #'     columns = c("term", "n", "estimate", "p"),
@@ -399,9 +405,11 @@ add_forest_table <- function(plot = NULL,
                              row_header_fontface = NULL,
                              row_header_family = NULL,
                              row_header_colour = NULL,
+                             sig_stars = FALSE,
                              align = NULL,
                              align_headers = TRUE) {
   validate_align_headers(align_headers)
+  validate_sig_stars(sig_stars)
   text_style <- forest_text_settings(
     text_size = text_size,
     header_text_size = header_text_size,
@@ -461,6 +469,7 @@ add_forest_table <- function(plot = NULL,
       p_digits = p_digits,
       estimate_fmt = estimate_fmt,
       ci_fmt = ci_fmt,
+      sig_stars = sig_stars,
       formatters = formatters,
       reference_text = reference_text,
       text_style = text_style,

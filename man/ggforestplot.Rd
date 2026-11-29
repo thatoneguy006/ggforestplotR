@@ -48,7 +48,8 @@ ggforestplot(
   p_method = c("overall", "level"),
   row_type = NULL,
   ref_color = NULL,
-  separator_line_size = NULL
+  separator_line_size = NULL,
+  sig_stars = FALSE
 )
 }
 \arguments{
@@ -197,6 +198,11 @@ Use \code{point_shape} to distinguish summary markers.}
 \item{ref_color}{Deprecated. Use \code{ref_colour} instead.}
 
 \item{separator_line_size}{Deprecated. Use \code{separator_linewidth} instead.}
+
+\item{sig_stars}{Logical. If TRUE, draw stars above estimate and summary
+points using their unrounded p-values: \verb{***} for p < 0.001, \verb{**} for
+p < 0.01, and \code{*} for p < 0.05. Missing p-values and overall subgroup
+tests receive no stars. Tables have their own \code{sig_stars} setting.}
 }
 \value{
 A \code{ggplot} object. Use standard \code{ggplot2} functions such as

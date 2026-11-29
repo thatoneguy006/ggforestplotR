@@ -23,6 +23,7 @@
                                  plot_width = NULL,
                                  right_width = NULL,
                                  text_style = NULL,
+                                 sig_stars = FALSE,
                                  align = NULL,
                                  align_headers = TRUE) {
   if (!inherits(plot, "ggplot")) {
@@ -160,6 +161,7 @@
     p_digits = digits$p_digits,
     estimate_fmt = estimate_fmt,
     ci_fmt = ci_fmt,
+    sig_stars = sig_stars,
     formatters = formatters,
     reference_text = reference_text,
     columns = resolved_left,
@@ -179,6 +181,7 @@
     p_digits = digits$p_digits,
     estimate_fmt = estimate_fmt,
     ci_fmt = ci_fmt,
+    sig_stars = sig_stars,
     formatters = formatters,
     reference_text = reference_text,
     columns = resolved_right,
@@ -355,6 +358,9 @@
 #'   and `p_digits` for separate control.
 #' @param estimate_digits Number of digits used for point estimates.
 #' @param interval_digits Number of digits used for confidence interval bounds.
+#' @param sig_stars Logical. If TRUE, append significance stars to the formatted
+#'   estimate wherever `{estimate}` appears. Uses the same unrounded p-value
+#'   thresholds as [ggforestplot()] independently of the plot setting.
 #' @param p_digits Number of digits used for p-values.
 #' @param estimate_fmt Format string for the estimate column. Use
 #'   `{estimate}`, `{conf.low}`, and `{conf.high}` as placeholders. The
@@ -480,9 +486,11 @@ add_split_table <- function(plot = NULL,
                             row_header_fontface = NULL,
                             row_header_family = NULL,
                             row_header_colour = NULL,
+                            sig_stars = FALSE,
                             align = NULL,
                             align_headers = TRUE) {
   validate_align_headers(align_headers)
+  validate_sig_stars(sig_stars)
   text_style <- forest_text_settings(
     text_size = text_size,
     header_text_size = header_text_size,
@@ -530,6 +538,7 @@ add_split_table <- function(plot = NULL,
       p_digits = p_digits,
       estimate_fmt = estimate_fmt,
       ci_fmt = ci_fmt,
+      sig_stars = sig_stars,
       formatters = formatters,
       reference_text = reference_text,
       text_style = text_style,

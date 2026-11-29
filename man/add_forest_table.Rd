@@ -49,6 +49,7 @@ add_forest_table(
   row_header_fontface = NULL,
   row_header_family = NULL,
   row_header_colour = NULL,
+  sig_stars = FALSE,
   align = NULL,
   align_headers = TRUE
 )
@@ -172,6 +173,10 @@ Size is in millimeters. NULL inherits the corresponding body setting.}
 \item{row_header_text_size, row_header_fontface, row_header_family, row_header_colour}{Text styling for section and generated subgroup header rows, distinct from
 column headers. Size is in millimeters. NULL inherits body styling.}
 
+\item{sig_stars}{Logical. If TRUE, append significance stars to the formatted
+estimate wherever \code{{estimate}} appears. Uses the same unrounded p-value
+thresholds as \code{\link[=ggforestplot]{ggforestplot()}} independently of the plot setting.}
+
 \item{align}{Horizontal alignment of body cells, including subgroup rows.
 Supply one of \code{"left"}, \code{"center"}, or \code{"right"} for all columns, or
 one value per displayed column in order.
@@ -213,7 +218,8 @@ add_forest_table(
   estimate_label = "Beta"
 )
 
-ggforestplot(coefs, n = "sample_size", p.value = "p_value") +
+# Show significance stars on the points only.
+ggforestplot(coefs, n = "sample_size", p.value = "p_value", sig_stars = TRUE) +
   add_forest_table(
     position = "right",
     columns = c("term", "n", "estimate", "p"),

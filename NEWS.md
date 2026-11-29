@@ -11,6 +11,10 @@
   horizontal alignment of cells and headers globally or by column. Use
   `align_headers = FALSE` to align only the body (#54).
 
+- `ggforestplot()`, `add_forest_table()`, and `add_split_table()` now accept
+  `sig_stars = TRUE` to mark estimates by p-value independently in the plot
+  and table (#49).
+
 - `as_forest_data()`, `ggforestplot()`, and `bind_forest_models()` now integrate
   with common post-estimation packages (#8):
   

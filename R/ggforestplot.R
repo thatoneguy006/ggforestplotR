@@ -46,6 +46,10 @@
 #'   table helpers.
 #' @param events Optional column name holding event counts or event labels for
 #'   table helpers.
+#' @param sig_stars Logical. If TRUE, draw stars above estimate and summary
+#'   points using their unrounded p-values: `***` for p < 0.001, `**` for
+#'   p < 0.01, and `*` for p < 0.05. Missing p-values and overall subgroup
+#'   tests receive no stars. Tables have their own `sig_stars` setting.
 #' @param p.value Optional column name holding p-values.
 #' @param p_method Subgroup p-value placement for data-frame input.
 #'   `"overall"` displays one p-value on each subgroup header; `"level"`
@@ -165,7 +169,9 @@ ggforestplot <- function(data,
                          p_method = c("overall", "level"),
                          row_type = NULL,
                          ref_color = NULL,
-                         separator_line_size = NULL) {
+                         separator_line_size = NULL,
+                         sig_stars = FALSE) {
+  validate_sig_stars(sig_stars)
   if (!missing(ref_color)) {
     if (!missing(ref_colour)) {
       abort_forest(
@@ -656,6 +662,14 @@ ggforestplot <- function(data,
   }
 
   p <- p + rlang::exec(ggplot2::geom_point, !!!point_args)
+  if (sig_stars) {
+    geometry_data$.forest_stars <- forest_significance_stars(geometry_data$p.value)
+    p <- p + ggplot2::geom_text(
+      ggplot2::aes(label = .data$.forest_stars),
+      data = geometry_data, position = dodge, vjust = -0.4,
+      show.legend = FALSE
+    )
+  }
 
   if (!is.null(point_size_column)) {
     p <- p + ggplot2::labs(size = point_size)

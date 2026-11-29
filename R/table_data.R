@@ -15,7 +15,8 @@ build_forest_table_data <- function(data,
                                     reference_text = "Reference",
                                     column_labels = NULL,
                                     columns = NULL,
-                                    display_data = data) {
+                                    display_data = data,
+                                    sig_stars = FALSE) {
   digits <- resolve_table_digits(
     digits = digits,
     estimate_digits = estimate_digits,
@@ -136,6 +137,7 @@ build_forest_table_data <- function(data,
     } else {
       as.character(rd$group)
     }
+    stars <- if (sig_stars && is_geometry) forest_significance_stars(rd$p.value)
     row_parts[[i]] <- data.frame(
       row_key = row_key,
       grouping_panel = rd$grouping_panel[1L],
@@ -160,6 +162,7 @@ build_forest_table_data <- function(data,
         interval_digits = digits$interval_digits,
         estimate_fmt = estimate_fmt,
         align_groups = align_groups,
+        stars = stars,
         estimate_formatter = formatters[["estimate"]],
         conf_low_formatter = resolve_table_formatter(formatters, "conf.low"),
         conf_high_formatter = resolve_table_formatter(formatters, "conf.high")
@@ -172,6 +175,7 @@ build_forest_table_data <- function(data,
         interval_digits = digits$interval_digits,
         estimate_fmt = if (is.null(estimate_fmt)) "{estimate}" else estimate_fmt,
         align_groups = align_groups,
+        stars = stars,
         estimate_formatter = formatters[["estimate"]],
         conf_low_formatter = resolve_table_formatter(formatters, "conf.low"),
         conf_high_formatter = resolve_table_formatter(formatters, "conf.high")
