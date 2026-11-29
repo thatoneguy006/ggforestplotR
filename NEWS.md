@@ -7,6 +7,13 @@
 
 ## Major Changes
 
+- Both forest table helpers accept `cell_formatters` to wrap row labels,
+  source text, and formatted estimates, including per-group cells (#55).
+
+- Table headers can be wrapped with expressions such as
+  `column_labels = c(estimate = stringr::str_wrap(estimate, 12))` in
+  `add_forest_table()` and `add_split_table()` (#55).
+
 - `add_forest_table()` and `add_split_table()` accept `align` to set the
   horizontal alignment of cells and headers globally or by column. Use
   `align_headers = FALSE` to align only the body (#54).

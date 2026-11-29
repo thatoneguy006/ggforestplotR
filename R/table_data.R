@@ -16,7 +16,8 @@ build_forest_table_data <- function(data,
                                     column_labels = NULL,
                                     columns = NULL,
                                     display_data = data,
-                                    sig_stars = FALSE) {
+                                    sig_stars = FALSE,
+                                    cell_formatters = NULL) {
   digits <- resolve_table_digits(
     digits = digits,
     estimate_digits = estimate_digits,
@@ -317,7 +318,9 @@ build_forest_table_data <- function(data,
     column_mapping = column_mapping,
     column_keys = column_keys
   )
-  resolved_column_labels <- normalize_column_labels(column_labels, data = table_rows)
+  resolved_column_labels <- normalize_column_labels(
+    column_labels, data = table_rows, headers = header_lookup[column_keys]
+  )
   if (!is.null(resolved_column_labels)) {
     header_lookup[names(resolved_column_labels)] <- unname(resolved_column_labels)
   }
@@ -341,6 +344,33 @@ build_forest_table_data <- function(data,
     }) |>
     purrr::list_rbind()
   table_data$row_key <- factor(table_data$row_key, levels = row_levels)
+  if (!is.null(cell_formatters)) {
+    keys <- names(cell_formatters)
+    if (!is.list(cell_formatters) || is.null(keys) || anyNA(keys) ||
+        any(!nzchar(keys)) || !all(vapply(cell_formatters, is.function, logical(1)))) {
+      abort_forest("`cell_formatters` must be a named list of functions.",
+                   class = "ggforestplotR_invalid_formatter")
+    }
+    cell_formatters <- map_source_group_column_label(cell_formatters, column_mapping, column_keys)
+    keys <- vapply(names(cell_formatters), normalize_table_columns, character(1), data = table_rows)
+    if (anyDuplicated(keys)) {
+      abort_forest("`cell_formatters` must use a unique key for each column.",
+                   class = "ggforestplotR_invalid_formatter")
+    }
+    # Wrap individual group labels before measuring their widths for layout.
+    table_data <- expand_grouped_table_text(table_data, group_levels)
+    for (i in seq_along(keys)) {
+      key <- keys[[i]]
+      rows <- which(table_data$column_key == key & nzchar(table_data$text, keepNA = TRUE))
+      if (!length(rows)) next
+      values <- table_data$text[rows]
+      indented <- key %in% c("term", mapped_row_label_columns) & startsWith(values, "   ")
+      values[indented] <- substring(values[indented], 4L)
+      values <- apply_table_formatter(values, cell_formatters[[i]], key = key)
+      values[indented] <- gsub("(?m)^", "   ", values[indented], perl = TRUE)
+      table_data$text[rows] <- values
+    }
+  }
 
   list(
     table_data = table_data,
@@ -356,7 +386,7 @@ expand_grouped_table_text <- function(table_data, group_levels = NULL) {
   parts <- purrr::map(seq_len(nrow(table_data)), function(i) {
     row <- table_data[i, , drop = FALSE]
     groups <- row$group_values[[1L]]
-    lines <- strsplit(row$text[[1L]], "\n", fixed = TRUE)[[1L]]
+    lines <- strsplit(paste0(row$text[[1L]], "\n"), "\n", fixed = TRUE)[[1L]]
 
     can_dodge <- isTRUE(row$align_groups[[1L]]) &&
       length(groups) > 1L &&
@@ -503,12 +533,33 @@ normalize_table_columns <- function(columns, data = NULL) {
   unique(resolved)
 }
 
-normalize_column_labels <- function(column_labels, data = NULL) {
+capture_column_labels <- function(quo) {
+  expr <- rlang::quo_get_expr(quo)
+  if (rlang::is_call(expr, "c")) {
+    args <- rlang::call_args(expr)
+    keys <- names(args)
+    uses_header <- function(arg, key) is.call(arg) && key %in% all.vars(arg)
+    if (length(keys) && all(nzchar(keys)) && any(purrr::map2_lgl(args, keys, uses_header))) {
+      env <- rlang::quo_get_env(quo)
+      labels <- purrr::imap(args, function(arg, key) {
+        # Keep the source name as the binding even if the table remaps the key.
+        if (!uses_header(arg, key)) arg <- rlang::eval_tidy(arg, env = env)
+        list(expr = rlang::new_quosure(arg, env), key = key)
+      })
+      return(structure(labels, class = "forest_header_expressions"))
+    }
+  }
+  rlang::eval_tidy(quo)
+}
+
+normalize_column_labels <- function(column_labels, data = NULL, headers = NULL) {
   if (is.null(column_labels)) {
     return(NULL)
   }
 
-  if (!is.atomic(column_labels) || is.null(names(column_labels)) || any(!nzchar(names(column_labels)))) {
+  expressions <- inherits(column_labels, "forest_header_expressions")
+  if ((!expressions && !is.atomic(column_labels)) ||
+      is.null(names(column_labels)) || any(!nzchar(names(column_labels)))) {
     abort_forest(
       "`column_labels` must be a named vector.",
       class = "ggforestplotR_invalid_table"
@@ -520,6 +571,21 @@ normalize_column_labels <- function(column_labels, data = NULL) {
     function(label_name) normalize_table_columns(label_name, data = data),
     character(1)
   )
+  if (expressions) {
+    selected <- label_keys %in% names(headers)
+    label_keys <- label_keys[selected]
+    column_labels <- purrr::map2_chr(column_labels[selected], label_keys, function(label, key) {
+      binding <- stats::setNames(list(headers[[key]]), label$key)
+      value <- rlang::eval_tidy(label$expr, data = binding)
+      if (!is.atomic(value) || length(value) != 1L) {
+        abort_forest(
+          sprintf("The header expression for `%s` must return one label.", key),
+          class = "ggforestplotR_invalid_table"
+        )
+      }
+      as.character(value)
+    })
+  }
   out <- stats::setNames(as.character(column_labels), label_keys)
   out[!duplicated(names(out), fromLast = TRUE)]
 }

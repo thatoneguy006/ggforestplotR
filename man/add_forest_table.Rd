@@ -51,7 +51,8 @@ add_forest_table(
   row_header_colour = NULL,
   sig_stars = FALSE,
   align = NULL,
-  align_headers = TRUE
+  align_headers = TRUE,
+  cell_formatters = NULL
 )
 }
 \arguments{
@@ -90,7 +91,10 @@ headers. Names should match values supplied to \code{columns} after column
 resolution, such as \code{"term"}, \code{"group"}, \code{"estimate"}, \code{"ci"}, \code{"p"}, or an arbitrary
 original dataframe column. For grouped data frames, either \code{"group"} or
 the source column supplied through \verb{group =} can relabel the group column.
-Use this argument instead of the deprecated dedicated header arguments.}
+Use this argument instead of the deprecated dedicated header arguments.
+In a named \code{c()} call, a header expression can refer to its own default
+text, e.g. \code{column_labels = c(estimate = stringr::str_wrap(estimate, 12))}.
+The function must return one label. Newlines start a new line in the header.}
 
 \item{digits}{Deprecated. Number of digits used when formatting estimates
 and p-values. Defaults to \code{2}. Use \code{estimate_digits}, \code{interval_digits},
@@ -184,6 +188,12 @@ one value per displayed column in order.
 
 \item{align_headers}{If \code{TRUE} (default), column headers follow \code{align}.
 Set to \code{FALSE} to apply \code{align} only to the table body.}
+
+\item{cell_formatters}{Optional named list of functions applied to displayed
+cell text after numeric formatting. Use table column names, e.g.
+\code{list(term = function(x) stringr::str_wrap(x, 20))} for row labels.
+Each function receives nonempty character labels for its column and must
+return one value per label. Grouped estimates are formatted individually.}
 }
 \value{
 A patchwork-composed plot containing the forest plot and side

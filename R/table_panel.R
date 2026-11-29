@@ -437,10 +437,10 @@ build_forest_table_plot <- function(table_spec,
     }
   }
 
-  text_data <- expand_grouped_table_text(
-    table_spec$table_data,
-    group_levels = table_spec$group_levels
-  )
+  text_data <- table_spec$table_data
+  if (!"dodge_text" %in% names(text_data)) {
+    text_data <- expand_grouped_table_text(text_data, table_spec$group_levels)
+  }
   text_style <- table_spec$text_style
   if (is.null(text_style)) {
     text_style <- resolve_forest_text_style(overrides = list(

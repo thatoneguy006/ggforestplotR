@@ -219,6 +219,55 @@ test_that("forest table supports custom column labels", {
   expect_equal(table_spec$headers, c("Variable", "Adjusted for", "Beta (95% CI)", "P"))
 })
 
+test_that("table header expressions wrap the displayed label on either side", {
+  raw <- make_table_forest_data()
+  raw[["Study population"]] <- "Adults"
+  plot <- ggforestplot(raw)
+  width <- 10
+  wrap <- function(x, width) paste(strwrap(x, width), collapse = "\n")
+
+  table <- plot + add_forest_table(
+    position = "left",
+    columns = c("Study population", "estimate"),
+    column_labels = c(`Study population` = wrap(`Study population`, width),
+                      estimate = wrap(estimate, width))
+  )
+  headers <- function(panel) panel$scales$scales[[1L]]$labels
+  expected <- c("Study\npopulation", wrap("Estimate (95% CI)", width))
+  expect_equal(unname(headers(table$patches$plots[[1L]])), expected)
+
+  split <- add_split_table(
+    plot, left_columns = "Study population", right_columns = "estimate",
+    column_labels = c(`Study population` = wrap(`Study population`, width),
+                      estimate = wrap(estimate, width))
+  )
+  expect_equal(unname(headers(split$patches$plots[[1L]])), expected[1])
+  expect_equal(unname(headers(split)), expected[2])
+})
+
+test_that("cell formatters wrap displayed row, group, and estimate text", {
+  raw <- data.frame(
+    term = "Blood pressure", model = c("A", "B"), note = c("First model", "Next model"),
+    estimate = c(1, 2), conf.low = c(0, 1), conf.high = c(2, 3)
+  )
+  plot <- ggforestplot(raw, group = "model")
+  wrap <- function(x) sub(" ", "\n", x, fixed = TRUE)
+  formats <- list(term = wrap, note = wrap, estimate = wrap)
+  split <- plot + add_split_table(
+    left_columns = c("term", "note"), right_columns = "estimate",
+    cell_formatters = formats
+  )
+  left <- split$patches$plots[[1L]]$data
+  expect_equal(left$text[left$column_key == "term"], "Blood\npressure")
+  notes <- left[left$column_key == "note", ]
+  expect_equal(notes$text, c("First\nmodel", "Next\nmodel"))
+  expect_equal(as.character(notes$text_group), c("A", "B"))
+  expect_true(all(notes$dodge_text))
+  expect_true(all(grepl("\n(", split$data$text, fixed = TRUE)))
+  single <- add_forest_table(plot, columns = "note", cell_formatters = formats)
+  expect_equal(single$patches$plots[[1L]]$data$text, notes$text)
+})
+
 test_that("forest table validates column labels", {
   raw <- data.frame(
     term = "Age",

@@ -28,7 +28,8 @@
                                   text_style = NULL,
                                   sig_stars = FALSE,
                                   align = NULL,
-                                  align_headers = TRUE) {
+                                  align_headers = TRUE,
+                                  cell_formatters = NULL) {
   position <- match.arg(position)
 
   if (!inherits(plot, "ggplot")) {
@@ -159,6 +160,7 @@
     ci_fmt = ci_fmt,
     sig_stars = sig_stars,
     formatters = formatters,
+    cell_formatters = cell_formatters,
     reference_text = reference_text,
     columns = table_columns,
     display_data = display_data
@@ -266,6 +268,9 @@
 #'   original dataframe column. For grouped data frames, either `"group"` or
 #'   the source column supplied through `group =` can relabel the group column.
 #'   Use this argument instead of the deprecated dedicated header arguments.
+#'   In a named `c()` call, a header expression can refer to its own default
+#'   text, e.g. `column_labels = c(estimate = stringr::str_wrap(estimate, 12))`.
+#'   The function must return one label. Newlines start a new line in the header.
 #' @param digits Deprecated. Number of digits used when formatting estimates
 #'   and p-values. Defaults to `2`. Use `estimate_digits`, `interval_digits`,
 #'   and `p_digits` for separate control.
@@ -292,6 +297,11 @@
 #'   `ci_fmt` compose the resulting strings.
 #'   Numeric source columns without a formatter are rounded to `estimate_digits`;
 #'   whole numbers are shown without decimals.
+#' @param cell_formatters Optional named list of functions applied to displayed
+#'   cell text after numeric formatting. Use table column names, e.g.
+#'   `list(term = function(x) stringr::str_wrap(x, 20))` for row labels.
+#'   Each function receives nonempty character labels for its column and must
+#'   return one value per label. Grouped estimates are formatted individually.
 #' @param reference_text Text shown in estimate cells for reference rows.
 #' @param text_size Text size for table contents. Defaults to `3.2`.
 #' @param header_text_size Header text size for table column labels. Defaults
@@ -407,7 +417,8 @@ add_forest_table <- function(plot = NULL,
                              row_header_colour = NULL,
                              sig_stars = FALSE,
                              align = NULL,
-                             align_headers = TRUE) {
+                             align_headers = TRUE,
+                             cell_formatters = NULL) {
   validate_align_headers(align_headers)
   validate_sig_stars(sig_stars)
   text_style <- forest_text_settings(
@@ -462,7 +473,7 @@ add_forest_table <- function(plot = NULL,
       events_header = events_header,
       estimate_label = estimate_label,
       p_header = p_header,
-      column_labels = column_labels,
+      column_labels = capture_column_labels(rlang::enquo(column_labels)),
       digits = digits,
       estimate_digits = estimate_digits,
       interval_digits = interval_digits,
@@ -471,6 +482,7 @@ add_forest_table <- function(plot = NULL,
       ci_fmt = ci_fmt,
       sig_stars = sig_stars,
       formatters = formatters,
+      cell_formatters = cell_formatters,
       reference_text = reference_text,
       text_style = text_style,
       striped_rows = striped_rows,
