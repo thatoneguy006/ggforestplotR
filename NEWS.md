@@ -1,4 +1,4 @@
-# ggforestplotR 0.6.0.9000 (development version)
+# ggforestplotR 1.0.0
 
 ## Bug Fixes
 
@@ -49,6 +49,8 @@
 
 ## Minor Changes
 
+- Added a website gallery with eleven single-study forest tables and their
+  reproducible source code.
 - Reorganized the vignettes into customization, fitted-model workflows, and
   forest-data preparation guides. Added a supported-model overview and examples
   for marker sizes, CI truncation, panel widths, and directional labels.

@@ -106,7 +106,7 @@ ggforestplot(
 - Package website: <https://thatoneguy006.github.io/ggforestplotR/>
 - Get started: <https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-get-started.html>
 - Plot & Table customization: <https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-plot-customization.html>
-- Working with fitted models: <https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-fitted-models.html>
+- Working with fitted models: `vignette("ggforestplotR-fitted-models", package = "ggforestplotR")`
 - Data helpers: <https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-data-helpers.html>
 
 ## Main functions
