@@ -29,7 +29,8 @@
                                   sig_stars = FALSE,
                                   align = NULL,
                                   align_headers = TRUE,
-                                  cell_formatters = NULL) {
+                                  cell_formatters = NULL,
+                                  tab_spanner = NULL) {
   position <- match.arg(position)
 
   if (!inherits(plot, "ggplot")) {
@@ -165,6 +166,7 @@
     columns = table_columns,
     display_data = display_data
   )
+  table_spec$spanners <- resolve_table_spanners(tab_spanner, list(table_columns))[[1L]]
   table_spec$text_style <- text_style
   table_spec <- layout_center_table_spec(
     table_spec,
@@ -246,6 +248,11 @@
 #'   table includes `"group"`; omit it from an explicit selection to hide it.
 #'   Its header defaults to the source column supplied through `group =` for
 #'   data frames and to `"Model"` for [bind_forest_models()] output.
+#' @param tab_spanner Optional named list of grouped column headings, such as
+#'   `list(Results = c("estimate", "ci"))`. Each name is printed above its
+#'   columns. Use resolved column keys, including when headers are relabeled.
+#'   Each group must cover consecutive columns on one side of the plot, and
+#'   each column can belong to only one group.
 #' @param align Horizontal alignment of body cells, including subgroup rows.
 #'   Supply one of `"left"`, `"center"`, or `"right"` for all columns, or
 #'   one value per displayed column in order.
@@ -360,6 +367,7 @@
 #'   p,
 #'   position = "left",
 #'   columns = c("term", "n", "estimate", "p"),
+#'   tab_spanner = list(Results = c("estimate", "p")),
 #'   align = c("left", "right", "center", "right"),
 #'   estimate_label = "Beta"
 #' )
@@ -418,7 +426,8 @@ add_forest_table <- function(plot = NULL,
                              sig_stars = FALSE,
                              align = NULL,
                              align_headers = TRUE,
-                             cell_formatters = NULL) {
+                             cell_formatters = NULL,
+                             tab_spanner = NULL) {
   validate_align_headers(align_headers)
   validate_sig_stars(sig_stars)
   text_style <- forest_text_settings(
@@ -466,6 +475,7 @@ add_forest_table <- function(plot = NULL,
     list(
       align = align,
       align_headers = align_headers,
+      tab_spanner = tab_spanner,
       position = position,
       columns = columns,
       term_header = term_header,

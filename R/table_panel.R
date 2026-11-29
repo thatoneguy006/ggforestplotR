@@ -184,10 +184,15 @@ layout_split_table_spec <- function(table_spec,
     header_family = header_family
   )
   gap <- 0.2
+  column_widths <- fit_spanner_widths(column_widths, table_spec$spanners, gap,
+                                      header_text_size, header_fontface, header_family)
 
+  starts <- c(0, utils::head(cumsum(column_widths + gap), -1))
+  table_spec$column_left <- starts
   positions <- if (alignment == "left") {
-    starts <- c(0, utils::head(cumsum(column_widths + gap), -1))
     starts + 0.02
+  } else if (length(table_spec$spanners)) {
+    starts + column_widths
   } else {
     cumsum(column_widths + c(rep(gap, length(column_widths) - 1L), 0))
   }
@@ -226,7 +231,10 @@ layout_center_table_spec <- function(table_spec,
     header_family = header_family
   )
   gap <- 0.55
+  column_widths <- fit_spanner_widths(column_widths, table_spec$spanners, gap,
+                                      header_text_size, header_fontface, header_family)
   left_edges <- cumsum(c(0, utils::head(column_widths + gap, -1)))
+  table_spec$column_left <- left_edges
   positions <- left_edges + column_widths / 2
 
   table_spec$table_data$column_position <- unname(
@@ -408,6 +416,20 @@ build_forest_table_plot <- function(table_spec,
   )
 
   x_limits <- compute_table_x_limits(table_spec)
+  if (length(table_spec$spanners)) {
+    left <- vapply(table_spec$spanners, min, integer(1))
+    right <- vapply(table_spec$spanners, max, integer(1))
+    starts <- table_spec$column_left[left]
+    ends <- table_spec$column_left[right] + table_spec$estimated_column_widths[right]
+    x_limits <- range(x_limits, starts, ends)
+    # ggplot2 expansion stores the lower and upper multiplier/addend pairs.
+    span <- diff(x_limits)
+    expanded <- x_limits + c(-1, 1) * (span * x_expand[c(1, 3)] + x_expand[c(2, 4)])
+    starts <- (starts - expanded[1]) / diff(expanded)
+    ends <- (ends - expanded[1]) / diff(expanded)
+    spans <- list(label = names(left), left = starts, right = ends,
+                  mid = (starts + ends) / 2)
+  }
 
   if (isTRUE(striped_rows)) {
     p <- p + ggplot2::geom_rect(
@@ -521,6 +543,16 @@ build_forest_table_plot <- function(table_spec,
       strip.placement = "outside",
       plot.margin = plot_margin
     )
+
+  if (length(table_spec$spanners)) {
+    title <- ggplot2::element_text(
+      face = header_fontface, family = header_family, size = header_text_size,
+      colour = text_style$header_colour, margin = ggplot2::margin(b = 5)
+    )
+    class(title) <- c("forest_spanner_title", class(title))
+    attr(title, "spans") <- spans
+    p <- p + ggplot2::labs(x = " ") + ggplot2::theme(axis.title.x.top = title)
+  }
 
   if (isTRUE(has_groupings)) {
     p <- p + ggplot2::facet_wrap(

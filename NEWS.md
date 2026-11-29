@@ -7,6 +7,9 @@
 
 ## Major Changes
 
+- Both forest table helpers accept `tab_spanner` to add headings across
+  adjacent columns, e.g. `list(Results = c("estimate", "ci"))` (#56).
+
 - Both forest table helpers accept `cell_formatters` to wrap row labels,
   source text, and formatted estimates, including per-group cells (#55).
 

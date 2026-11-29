@@ -48,7 +48,8 @@ add_split_table(
   sig_stars = FALSE,
   align = NULL,
   align_headers = TRUE,
-  cell_formatters = NULL
+  cell_formatters = NULL,
+  tab_spanner = NULL
 )
 }
 \arguments{
@@ -189,6 +190,12 @@ cell text after numeric formatting. Use table column names, e.g.
 \code{list(term = function(x) stringr::str_wrap(x, 20))} for row labels.
 Each function receives nonempty character labels for its column and must
 return one value per label. Grouped estimates are formatted individually.}
+
+\item{tab_spanner}{Optional named list of grouped column headings, such as
+\code{list(Results = c("estimate", "ci"))}. Each name is printed above its
+columns. Use resolved column keys, including when headers are relabeled.
+Each group must cover consecutive columns on one side of the plot, and
+each column can belong to only one group.}
 }
 \value{
 A patchwork-composed plot containing a left table, the forest plot,
@@ -220,6 +227,7 @@ add_split_table(
   p,
   left_columns = c("term", "n"),
   right_columns = c("estimate", "p"),
+  tab_spanner = list(Results = c("estimate", "p")),
   align = c("left", "right", "center", "right"),
   estimate_label = "HR"
 )

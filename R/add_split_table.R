@@ -26,7 +26,8 @@
                                  sig_stars = FALSE,
                                  align = NULL,
                                  align_headers = TRUE,
-                                 cell_formatters = NULL) {
+                                 cell_formatters = NULL,
+                                 tab_spanner = NULL) {
   if (!inherits(plot, "ggplot")) {
     abort_forest(
       "`plot` must be a ggplot object created by `ggforestplot()`.",
@@ -191,6 +192,9 @@
     display_data = display_data
   )
 
+  spanners <- resolve_table_spanners(tab_spanner, list(resolved_left, resolved_right))
+  left_spec$spanners <- spanners[[1L]]
+  right_spec$spanners <- spanners[[2L]]
   left_spec$text_style <- text_style
   left_spec <- layout_split_table_spec(
     left_spec,
@@ -333,6 +337,11 @@
 #'   `"ci"`, and `"p"`, arbitrary original dataframe columns, or numeric positions in
 #'   the supplied data. `"conf.low"` and `"conf.high"` are accepted as aliases
 #'   for `"ci"`.
+#' @param tab_spanner Optional named list of grouped column headings, such as
+#'   `list(Results = c("estimate", "ci"))`. Each name is printed above its
+#'   columns. Use resolved column keys, including when headers are relabeled.
+#'   Each group must cover consecutive columns on one side of the plot, and
+#'   each column can belong to only one group.
 #' @param align Horizontal alignment of body cells, including subgroup rows.
 #'   Supply one of `"left"`, `"center"`, or `"right"` for all columns, or
 #'   one value per displayed column in order. List left columns first, then right.
@@ -447,6 +456,7 @@
 #'   p,
 #'   left_columns = c("term", "n"),
 #'   right_columns = c("estimate", "p"),
+#'   tab_spanner = list(Results = c("estimate", "p")),
 #'   align = c("left", "right", "center", "right"),
 #'   estimate_label = "HR"
 #' )
@@ -500,7 +510,8 @@ add_split_table <- function(plot = NULL,
                             sig_stars = FALSE,
                             align = NULL,
                             align_headers = TRUE,
-                            cell_formatters = NULL) {
+                            cell_formatters = NULL,
+                            tab_spanner = NULL) {
   validate_align_headers(align_headers)
   validate_sig_stars(sig_stars)
   text_style <- forest_text_settings(
@@ -536,6 +547,7 @@ add_split_table <- function(plot = NULL,
     list(
       align = align,
       align_headers = align_headers,
+      tab_spanner = tab_spanner,
       left_columns = left_columns,
       right_columns = right_columns,
       term_header = term_header,
