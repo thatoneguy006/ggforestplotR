@@ -34,6 +34,7 @@ home:
         title: Docs
         text: |
           - [Get started](articles/ggforestplotR-get-started.html)
+          - [Gallery](articles/gallery.html)
           - [Plot customization](articles/ggforestplotR-plot-customization.html)
           - [Fitted models](articles/ggforestplotR-fitted-models.html)
           - [Preparing forest data](articles/ggforestplotR-data-helpers.html)
@@ -65,6 +66,8 @@ navbar:
       menu:
         - text: Get Started
           href: articles/ggforestplotR-get-started.html
+        - text: Gallery
+          href: articles/gallery.html
         - text: Plot & Table Customization
           href: articles/ggforestplotR-plot-customization.html
         - text: Working with Fitted Models
@@ -80,6 +83,10 @@ navbar:
       aria-label: GitHub
 
 articles:
+  - title: Gallery
+    navbar: Articles
+    contents:
+      - articles/gallery
   - title: Get Started
     navbar: ~
     contents:

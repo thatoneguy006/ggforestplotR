@@ -184,10 +184,15 @@ layout_split_table_spec <- function(table_spec,
     header_family = header_family
   )
   gap <- 0.2
+  column_widths <- fit_spanner_widths(column_widths, table_spec$spanners, gap,
+                                      header_text_size, header_fontface, header_family)
 
+  starts <- c(0, utils::head(cumsum(column_widths + gap), -1))
+  table_spec$column_left <- starts
   positions <- if (alignment == "left") {
-    starts <- c(0, utils::head(cumsum(column_widths + gap), -1))
     starts + 0.02
+  } else if (length(table_spec$spanners)) {
+    starts + column_widths
   } else {
     cumsum(column_widths + c(rep(gap, length(column_widths) - 1L), 0))
   }
@@ -226,7 +231,10 @@ layout_center_table_spec <- function(table_spec,
     header_family = header_family
   )
   gap <- 0.55
+  column_widths <- fit_spanner_widths(column_widths, table_spec$spanners, gap,
+                                      header_text_size, header_fontface, header_family)
   left_edges <- cumsum(c(0, utils::head(column_widths + gap, -1)))
+  table_spec$column_left <- left_edges
   positions <- left_edges + column_widths / 2
 
   table_spec$table_data$column_position <- unname(
@@ -238,6 +246,40 @@ layout_center_table_spec <- function(table_spec,
   table_spec$displayed_column_widths <- unname(text_widths)
   table_spec$content_width <- sum(column_widths) +
     gap * max(length(column_widths) - 1L, 0)
+  table_spec
+}
+
+resolve_table_hjust <- function(align, n_columns) {
+  choices <- c(left = 0, center = 0.5, right = 1)
+  if (!is.character(align) || !is.null(dim(align)) ||
+      !length(align) %in% c(1L, n_columns) || !all(align %in% names(choices))) {
+    abort_forest(
+      paste0("`align` must contain one value or one per displayed column (",
+             n_columns, "), chosen from 'left', 'center', and 'right'."),
+      class = "ggforestplotR_invalid_table"
+    )
+  }
+  rep_len(unname(choices[align]), n_columns)
+}
+
+validate_align_headers <- function(align_headers) {
+  if (!rlang::is_bool(align_headers)) {
+    abort_forest("`align_headers` must be TRUE or FALSE.",
+                 class = "ggforestplotR_invalid_table")
+  }
+}
+
+align_table_cells <- function(table_spec, hjust, default_hjust, align_headers) {
+  # Use the same displayed edges as the original column and its header.
+  positions <- table_spec$positions +
+    (hjust - default_hjust) * table_spec$displayed_column_widths
+  index <- match(table_spec$table_data$column_key, table_spec$column_keys)
+  table_spec$table_data$column_position <- positions[index]
+  table_spec$table_data$text_hjust <- hjust[index]
+  if (align_headers) {
+    table_spec$header_positions <- positions
+    table_spec$header_hjust <- hjust
+  }
   table_spec
 }
 
@@ -374,6 +416,20 @@ build_forest_table_plot <- function(table_spec,
   )
 
   x_limits <- compute_table_x_limits(table_spec)
+  if (length(table_spec$spanners)) {
+    left <- vapply(table_spec$spanners, min, integer(1))
+    right <- vapply(table_spec$spanners, max, integer(1))
+    starts <- table_spec$column_left[left]
+    ends <- table_spec$column_left[right] + table_spec$estimated_column_widths[right]
+    x_limits <- range(x_limits, starts, ends)
+    # ggplot2 expansion stores the lower and upper multiplier/addend pairs.
+    span <- diff(x_limits)
+    expanded <- x_limits + c(-1, 1) * (span * x_expand[c(1, 3)] + x_expand[c(2, 4)])
+    starts <- (starts - expanded[1]) / diff(expanded)
+    ends <- (ends - expanded[1]) / diff(expanded)
+    spans <- list(label = names(left), left = starts, right = ends,
+                  mid = (starts + ends) / 2)
+  }
 
   if (isTRUE(striped_rows)) {
     p <- p + ggplot2::geom_rect(
@@ -403,10 +459,10 @@ build_forest_table_plot <- function(table_spec,
     }
   }
 
-  text_data <- expand_grouped_table_text(
-    table_spec$table_data,
-    group_levels = table_spec$group_levels
-  )
+  text_data <- table_spec$table_data
+  if (!"dodge_text" %in% names(text_data)) {
+    text_data <- expand_grouped_table_text(text_data, table_spec$group_levels)
+  }
   text_style <- table_spec$text_style
   if (is.null(text_style)) {
     text_style <- resolve_forest_text_style(overrides = list(
@@ -443,6 +499,20 @@ build_forest_table_plot <- function(table_spec,
     )
   }
 
+  if (!is.null(table_spec$header_hjust)) {
+    header_hjust <- table_spec$header_hjust
+  }
+  header_element <- ggplot2::element_text(
+    face = header_fontface, family = header_family, size = header_text_size,
+    colour = text_style$header_colour, hjust = header_hjust[[1L]],
+    margin = ggplot2::margin(b = 0)
+  )
+  if (length(unique(header_hjust)) > 1L) {
+    # Axis theme elements use scalar justification. Supply per-label values
+    # to the text grob when ggplot2 draws a mixed-alignment header.
+    class(header_element) <- c("forest_column_headers", class(header_element))
+    attr(header_element, "column_hjust") <- header_hjust
+  }
   p <- p +
     text_layers +
     ggplot2::scale_x_continuous(
@@ -461,14 +531,7 @@ build_forest_table_plot <- function(table_spec,
       axis.title = ggplot2::element_blank(),
       axis.text.y = ggplot2::element_blank(),
       axis.text.x.bottom = ggplot2::element_blank(),
-      axis.text.x.top = ggplot2::element_text(
-        face = header_fontface,
-        family = header_family,
-        size = header_text_size,
-        colour = text_style$header_colour,
-        hjust = header_hjust,
-        margin = ggplot2::margin(b = 0)
-      ),
+      axis.text.x.top = header_element,
       axis.ticks = ggplot2::element_blank(),
       panel.grid.major.y = ggplot2::element_blank(),
       panel.grid.major.x = ggplot2::element_blank(),
@@ -481,6 +544,16 @@ build_forest_table_plot <- function(table_spec,
       plot.margin = plot_margin
     )
 
+  if (length(table_spec$spanners)) {
+    title <- ggplot2::element_text(
+      face = header_fontface, family = header_family, size = header_text_size,
+      colour = text_style$header_colour, margin = ggplot2::margin(b = 5)
+    )
+    class(title) <- c("forest_spanner_title", class(title))
+    attr(title, "spans") <- spans
+    p <- p + ggplot2::labs(x = " ") + ggplot2::theme(axis.title.x.top = title)
+  }
+
   if (isTRUE(has_groupings)) {
     p <- p + ggplot2::facet_wrap(
       ggplot2::vars(grouping_panel),
@@ -491,6 +564,12 @@ build_forest_table_plot <- function(table_spec,
   }
 
   p
+}
+
+#' @importFrom ggplot2 element_grob
+#' @export
+element_grob.forest_column_headers <- function(element, ...) {
+  NextMethod(hjust = attr(element, "column_hjust"))
 }
 
 # Build independent layers with all mappings declared before construction.

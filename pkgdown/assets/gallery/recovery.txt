@@ -1,0 +1,5 @@
+label|tx|control|estimate|low|high
+Invasive mechanical ventilation|95/324 (29.3)|283/683 (41.4)|0.64|0.51|0.81
+Oxygen only|298/1279 (23.3)|682/2604 (26.2)|0.82|0.72|0.94
+No oxygen received|89/501 (17.8)|145/1034 (14.0)|1.19|0.91|1.55
+All patients|482/2104 (22.9)|1110/4321 (25.7)|0.83|0.75|0.93

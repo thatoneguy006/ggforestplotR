@@ -79,6 +79,7 @@ apply_result_exponentiate <- function(table,
                                       call = rlang::caller_env()) {
   check_optional_flag(exponentiate, "exponentiate", call = call)
   columns <- c("estimate", "conf.low", "conf.high")
+  reference <- scale$reference_value
 
   if (is.null(exponentiate)) {
     return(list(table = table, scale = scale))
@@ -105,7 +106,10 @@ apply_result_exponentiate <- function(table,
     }
 
     table[columns] <- lapply(table[columns], exp)
-    scale <- result_scale("ratio", unlog_effect_label(scale$effect_label))
+    scale <- result_scale(
+      "ratio", unlog_effect_label(scale$effect_label),
+      reference_value = if (!is.null(reference)) exp(reference)
+    )
     return(list(table = table, scale = scale))
   }
 
@@ -119,7 +123,10 @@ apply_result_exponentiate <- function(table,
       )
     }
     table[columns] <- lapply(table[columns], log)
-    scale <- result_scale("log", log_effect_label(scale$effect_label))
+    scale <- result_scale(
+      "log", log_effect_label(scale$effect_label),
+      reference_value = if (!is.null(reference)) log(reference)
+    )
   }
 
   list(table = table, scale = scale)

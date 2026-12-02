@@ -773,21 +773,6 @@
   )
 }
 
-.bind_subgroup_frames <- function(left, right) {
-  columns <- union(names(left), names(right))
-  for (column in setdiff(columns, names(left))) {
-    left[[column]] <- rep(NA, nrow(left))
-  }
-  for (column in setdiff(columns, names(right))) {
-    right[[column]] <- rep(NA, nrow(right))
-  }
-
-  rbind(
-    left[, columns, drop = FALSE],
-    right[, columns, drop = FALSE]
-  )
-}
-
 .splice_subgroup_effects <- function(model_rows, effects) {
   model_rows <- as.data.frame(model_rows)
   missing_terms <- setdiff(effects$remove_terms, model_rows$term)
@@ -812,18 +797,10 @@
     subgroup_rows$effect <- "fixed"
   }
 
-  before <- model_rows[seq_len(insertion - 1L), , drop = FALSE]
-  before <- before[!before$term %in% effects$remove_terms, , drop = FALSE]
-  after_indices <- if (insertion < nrow(model_rows)) {
-    seq.int(insertion + 1L, nrow(model_rows))
-  } else {
-    integer()
-  }
-  after <- model_rows[after_indices, , drop = FALSE]
-  after <- after[!after$term %in% effects$remove_terms, , drop = FALSE]
-
-  out <- .bind_subgroup_frames(before, subgroup_rows)
-  out <- .bind_subgroup_frames(out, after)
-  rownames(out) <- NULL
-  out
+  kept <- which(!removed)
+  bind_model_frames(list(
+    model_rows[kept[kept < insertion], , drop = FALSE],
+    subgroup_rows,
+    model_rows[kept[kept > insertion], , drop = FALSE]
+  ))
 }

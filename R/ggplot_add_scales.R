@@ -36,13 +36,7 @@ ggplot_add.ScaleDiscretePosition <- function(object, plot, ...) {
 }
 
 forest_full_display_data <- function(state) {
-  if (!is.null(state$full_display_data)) {
-    state$full_display_data
-  } else if (!is.null(state$display_data)) {
-    state$display_data
-  } else {
-    state$forest_data
-  }
+  state$full_display_data %||% state$display_data %||% state$forest_data
 }
 
 forest_full_row_levels <- function(state) {

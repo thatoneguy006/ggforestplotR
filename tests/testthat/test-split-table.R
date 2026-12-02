@@ -26,7 +26,7 @@ test_that("add_split_table accepts split columns by name or position", {
   )
 
   named <- p + add_split_table(
-    left_columns = c("term", "n", "events"),
+    left_columns = c("term", "sample_size", "event_count"),
     right_columns = c("estimate", "p")
   )
   positioned <- p + add_split_table(
@@ -34,8 +34,8 @@ test_that("add_split_table accepts split columns by name or position", {
     right_columns = c(2, 7)
   )
 
-  expect_s3_class(named, "patchwork")
-  expect_s3_class(positioned, "patchwork")
+  expect_equal(positioned$patches$plots[[1L]]$data, named$patches$plots[[1L]]$data)
+  expect_equal(positioned$data, named$data)
 })
 
 test_that("add_split_table removes panel border and keeps x-axis line", {
@@ -70,43 +70,15 @@ test_that("add_split_table uses split-specific alignment and no grid lines", {
     events = "event_count",
     p.value = "p_value"
   )
-  state <- p$ggforestplotR_state
-  left_spec <- build_forest_table_data(
-    state$forest_data,
-    columns = c("term", "n", "events")
+  out <- add_split_table(
+    p,
+    left_columns = c("term", "n", "events"),
+    right_columns = c("estimate", "p"),
+    striped_rows = TRUE
   )
-  right_spec <- build_forest_table_data(
-    state$forest_data,
-    columns = c("estimate", "p")
-  )
-  left_spec <- layout_split_table_spec(left_spec, text_size = 3.2, alignment = "left")
-  right_spec <- layout_split_table_spec(right_spec, text_size = 3.2, alignment = "right")
-  left_plot <- build_forest_table_plot(
-    table_spec = left_spec,
-    stripe_data = state$stripe_data,
-    has_groupings = state$has_groupings,
-    facet_strip_position = state$facet_strip_position,
-    table_position = "left",
-    striped_rows = TRUE,
-    grid_lines = FALSE,
-    x_expand = c(0.05, 0.35),
-    plot_margin = ggplot2::margin(5.5, 0, 5.5, 5.5),
-    text_hjust = 0,
-    header_hjust = 0
-  )
-  right_plot <- build_forest_table_plot(
-    table_spec = right_spec,
-    stripe_data = state$stripe_data,
-    has_groupings = state$has_groupings,
-    facet_strip_position = state$facet_strip_position,
-    table_position = "right",
-    striped_rows = TRUE,
-    grid_lines = FALSE,
-    x_expand = c(0.1, 0.35),
-    plot_margin = ggplot2::margin(5.5, 5.5, 5.5, 0),
-    text_hjust = 1,
-    header_hjust = 1
-  )
+  panels <- attr(out, "ggforestplotR_composition")$panels
+  left_plot <- panels[[1L]]
+  right_plot <- panels[[3L]]
 
   left_built <- ggplot2::ggplot_build(left_plot)
   right_built <- ggplot2::ggplot_build(right_plot)
@@ -151,34 +123,25 @@ test_that("add_split_table propagates header styling to both side tables", {
 })
 
 test_that("add_split_table sizes panels from split column counts", {
-  raw <- data.frame(
-    term = c("Very long predictor name", "BMI", "Treatment"),
-    estimate = c(0.3, -0.2, 0.4),
-    conf.low = c(0.1, -0.4, 0.2),
-    conf.high = c(0.5, 0.0, 0.6),
-    sample_size = c(120, 115, 98),
-    event_count = c(42, 39, 31),
-    p_value = c(0.012, 0.031, 0.004)
-  )
+  raw <- make_table_forest_data()
+  raw$term[1L] <- "Very long predictor name"
+  p <- ggforestplot(raw, n = "sample_size", events = "event_count", p.value = "p_value")
 
-  out_equal <- ggforestplot(raw, n = "sample_size", events = "event_count", p.value = "p_value") +
+  out_equal <- p +
     add_split_table(left_columns = c("term", "events"), right_columns = c("estimate", "p"))
   widths_equal <- out_equal$patches$layout$widths
 
-  out_unequal <- ggforestplot(raw, n = "sample_size", events = "event_count", p.value = "p_value") +
+  out_unequal <- p +
     add_split_table(left_columns = "term", right_columns = c("estimate", "p"))
   widths_unequal <- out_unequal$patches$layout$widths
 
-  out_three <- ggforestplot(raw, n = "sample_size", events = "event_count", p.value = "p_value") +
+  out_three <- p +
     add_split_table(left_columns = c("term", "n", "events"), right_columns = "estimate")
   widths_three <- out_three$patches$layout$widths
 
   expect_equal(widths_equal, c(2.5, 2.5, 2.5))
   expect_equal(widths_unequal, c(1.25, 2.5, 2.5))
   expect_equal(widths_three, c(2.5 * (4 / 3), 2.5, 1.25))
-  expect_equal(split_table_width_multiplier(1), 0.5)
-  expect_equal(split_table_width_multiplier(2), 1)
-  expect_equal(split_table_width_multiplier(3), 4 / 3)
 })
 
 test_that("add_split_table validates events requests", {

@@ -95,7 +95,7 @@ build_ci_plot_data <- function(data, ci_limits = NULL, exponentiate = FALSE) {
   data
 }
 
-# Point sizes
+# Point aesthetics
 
 resolve_point_size_column <- function(data, point_size) {
   if (is.numeric(point_size) && !is.complex(point_size) &&
@@ -129,6 +129,45 @@ resolve_point_size_column <- function(data, point_size) {
           "non-negative numeric values for estimate and summary rows."
         ),
         point_size
+      ),
+      class = "ggforestplotR_invalid_plot"
+    )
+  }
+
+  column
+}
+
+resolve_point_shape_column <- function(data, point_shape) {
+  if (!is.character(point_shape) || length(point_shape) != 1L ||
+    is.na(point_shape)) {
+    return(NULL)
+  }
+
+  source_columns <- forest_source_columns(data)
+  if (point_shape %in% names(source_columns)) {
+    column <- unname(source_columns[[point_shape]])
+  } else if (point_shape %in% names(data)) {
+    column <- point_shape
+  } else {
+    return(NULL)
+  }
+
+  values <- data[[column]]
+  geometry <- data$row_type %in% forest_geometry_row_types()
+  shapes <- values[geometry]
+  valid_codes <- is.numeric(values) && !is.complex(values) &&
+    all(shapes %in% 0:25)
+  valid_labels <- (is.character(values) || is.factor(values)) &&
+    !anyNA(shapes) && all(nzchar(as.character(shapes)))
+
+  if (!is.null(dim(values)) || (!valid_codes && !valid_labels)) {
+    abort_forest(
+      sprintf(
+        paste0(
+          "Column `%s` mapped to `point_shape` must contain shape codes ",
+          "from 0 to 25 or non-empty labels on estimate and summary rows."
+        ),
+        point_shape
       ),
       class = "ggforestplotR_invalid_plot"
     )

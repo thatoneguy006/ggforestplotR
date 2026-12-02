@@ -1,7 +1,5 @@
-## revdepcheck results
+## Reverse dependency check results
 
-We checked 1 reverse dependencies, comparing R CMD check results across CRAN and dev versions of this package.
-
- * We saw 0 new problems
- * We failed to check 0 packages
-
+Checked the CRAN source package essential8 0.9.1 against ggforestplotR
+0.6.0 and the 1.0.0 release candidate. Both checks completed with zero
+errors, warnings, or notes.

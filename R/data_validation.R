@@ -121,6 +121,24 @@ validate_forest_data <- function(data, exponentiate = FALSE) {
   invisible(data)
 }
 
+validate_sig_stars <- function(sig_stars) {
+  if (!rlang::is_bool(sig_stars)) {
+    abort_forest(
+      "`sig_stars` must be TRUE or FALSE.",
+      class = "ggforestplotR_invalid_argument"
+    )
+  }
+}
+
+forest_significance_stars <- function(p) {
+  stars <- rep("", length(p))
+  valid <- is.finite(p) & p >= 0
+  stars[valid & p < 0.05] <- "*"
+  stars[valid & p < 0.01] <- "**"
+  stars[valid & p < 0.001] <- "***"
+  stars
+}
+
 # Row types
 
 forest_row_types <- function() {

@@ -6,8 +6,8 @@ authors:
   - given-names: Carson
     family-names: Richardson
     orcid: https://orcid.org/0009-0004-8710-1097
-version: 0.6.0
-date-released: 2026-11-04
+version: 1.0.0
+date-released: 2026-11-29
 identifiers:
   - type: doi
     value: "10.32614/CRAN.package.ggforestplotR"

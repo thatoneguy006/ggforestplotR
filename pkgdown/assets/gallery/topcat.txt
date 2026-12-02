@@ -1,0 +1,5 @@
+label|region|estimate|low|high|p_text|cases
+No AF at baseline|Americas|1.02|0.64|1.64|0.92|70/1021
+ |Russia or Georgia|1.53|0.78|3.01|0.22|35/1205
+pAF at baseline|Americas|0.89|0.43|1.85|0.76|29/280
+ |Russia or Georgia|0.97|0.47|2.01|0.93|30/225

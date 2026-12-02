@@ -25,41 +25,19 @@
                                   grid_line_linetype = 1,
                                   table_width = NULL,
                                   plot_width = NULL,
-                                  text_style = NULL) {
+                                  text_style = NULL,
+                                  sig_stars = FALSE,
+                                  align = NULL,
+                                  align_headers = TRUE,
+                                  cell_formatters = NULL,
+                                  tab_spanner = NULL) {
   position <- match.arg(position)
 
-  if (!inherits(plot, "ggplot")) {
-    abort_forest(
-      "`plot` must be a ggplot object created by `ggforestplot()`.",
-      class = "ggforestplotR_invalid_table"
-    )
-  }
-
-  state <- plot$ggforestplotR_state
-
-  if (is.null(state)) {
-    abort_forest(
-      "`plot` must be created by `ggforestplot()` before calling `add_forest_table()`.",
-      class = "ggforestplotR_invalid_table"
-    )
-  }
-
-  source_forest_data <- if (is.null(state$full_forest_data)) {
-    state$forest_data
-  } else {
-    state$full_forest_data
-  }
+  state <- forest_table_state(plot, "add_forest_table")
+  source_forest_data <- state$full_forest_data %||% state$forest_data
   state <- align_forest_state_to_plot_y_scale(state, plot)
   plot <- align_forest_row_layers_to_state(plot, state)
-  display_data <- if (is.null(state$display_data)) {
-    state$forest_data
-  } else {
-    state$display_data
-  }
-
-  if (is.null(digits)) {
-    digits <- 2
-  }
+  display_data <- state$display_data %||% state$forest_data
 
   digits <- resolve_table_digits(
     digits = digits,
@@ -68,13 +46,7 @@
     p_digits = p_digits
   )
 
-  if (is.null(estimate_label)) {
-    estimate_label <- state$defaults$estimate_label
-  }
-
-  if (is.null(estimate_label)) {
-    estimate_label <- "Estimate"
-  }
+  estimate_label <- estimate_label %||% state$defaults$estimate_label %||% "Estimate"
 
   text_style <- resolve_forest_text_style(
     inherited = state$table_text_style, overrides = text_style
@@ -84,21 +56,10 @@
   header_fontface <- text_style$header_fontface
   header_family <- text_style$header_family
 
-  if (is.null(striped_rows)) {
-    striped_rows <- isTRUE(state$defaults$striped_rows)
-  }
-
-  if (is.null(stripe_fill)) {
-    stripe_fill <- state$defaults$stripe_fill
-  }
-
-  if (is.null(stripe_colour)) {
-    stripe_colour <- state$defaults$stripe_colour
-  }
-
-  if (is.null(stripe_alpha)) {
-    stripe_alpha <- state$defaults$stripe_alpha
-  }
+  striped_rows <- striped_rows %||% isTRUE(state$defaults$striped_rows)
+  stripe_fill <- stripe_fill %||% state$defaults$stripe_fill
+  stripe_colour <- stripe_colour %||% state$defaults$stripe_colour
+  stripe_alpha <- stripe_alpha %||% state$defaults$stripe_alpha
 
   table_columns <- if (is.null(columns)) {
     default_forest_table_columns(source_forest_data)
@@ -154,22 +115,28 @@
     p_digits = digits$p_digits,
     estimate_fmt = estimate_fmt,
     ci_fmt = ci_fmt,
+    sig_stars = sig_stars,
     formatters = formatters,
+    cell_formatters = cell_formatters,
     reference_text = reference_text,
     columns = table_columns,
     display_data = display_data
   )
+  table_spec$spanners <- resolve_table_spanners(tab_spanner, list(table_columns))[[1L]]
   table_spec$text_style <- text_style
   table_spec <- layout_center_table_spec(
     table_spec,
     text_size = text_size,
     header_text_size = header_text_size,
     header_fontface = header_fontface,
-    header_family = if (is.null(header_family)) "" else header_family
+    header_family = header_family %||% ""
   )
   has_subgroup_mapping <- is.character(state$column_mapping) &&
     "subgroup" %in% names(state$column_mapping)
-  if (isTRUE(has_subgroup_mapping)) {
+  if (!is.null(align)) {
+    hjust <- resolve_table_hjust(align, length(table_spec$column_keys))
+    table_spec <- align_table_cells(table_spec, hjust, 0.5, align_headers)
+  } else if (isTRUE(has_subgroup_mapping)) {
     table_spec <- left_align_center_table_columns(
       table_spec,
       columns = intersect(table_columns, row_label_columns)
@@ -205,11 +172,7 @@
     header_text_size = header_text_size,
     header_fontface = header_fontface,
     header_family = header_family,
-    dodge_width = if (is.null(state$defaults$dodge_width)) {
-      0.6
-    } else {
-      state$defaults$dodge_width
-    }
+    dodge_width = state$defaults$dodge_width %||% 0.6
   )
 
   combine_forest_plot_and_table(
@@ -237,6 +200,17 @@
 #'   table includes `"group"`; omit it from an explicit selection to hide it.
 #'   Its header defaults to the source column supplied through `group =` for
 #'   data frames and to `"Model"` for [bind_forest_models()] output.
+#' @param tab_spanner Optional named list of grouped column headings, such as
+#'   `list(Results = c("estimate", "ci"))`. Each name is printed above its
+#'   columns. Use resolved column keys, including when headers are relabeled.
+#'   Each group must cover consecutive columns on one side of the plot, and
+#'   each column can belong to only one group.
+#' @param align Horizontal alignment of body cells, including subgroup rows.
+#'   Supply one of `"left"`, `"center"`, or `"right"` for all columns, or
+#'   one value per displayed column in order.
+#'   `NULL` uses the default layout.
+#' @param align_headers If `TRUE` (default), column headers follow `align`.
+#'   Set to `FALSE` to apply `align` only to the table body.
 #' @param term_header Deprecated. Use the corresponding entry in
 #'   `column_labels`, such as `column_labels = c(term = "Variable")`.
 #' @param n_header Deprecated. Use
@@ -253,11 +227,17 @@
 #'   original dataframe column. For grouped data frames, either `"group"` or
 #'   the source column supplied through `group =` can relabel the group column.
 #'   Use this argument instead of the deprecated dedicated header arguments.
+#'   In a named `c()` call, a header expression can refer to its own default
+#'   text, e.g. `column_labels = c(estimate = stringr::str_wrap(estimate, 12))`.
+#'   The function must return one label. Newlines start a new line in the header.
 #' @param digits Deprecated. Number of digits used when formatting estimates
 #'   and p-values. Defaults to `2`. Use `estimate_digits`, `interval_digits`,
 #'   and `p_digits` for separate control.
 #' @param estimate_digits Number of digits used for point estimates.
 #' @param interval_digits Number of digits used for confidence interval bounds.
+#' @param sig_stars Logical. If TRUE, append significance stars to the formatted
+#'   estimate wherever `{estimate}` appears. Uses the same unrounded p-value
+#'   thresholds as [ggforestplot()] independently of the plot setting.
 #' @param p_digits Number of digits used for p-values.
 #' @param estimate_fmt Format string for the estimate column. Use
 #'   `{estimate}`, `{conf.low}`, and `{conf.high}` as placeholders. The
@@ -276,6 +256,11 @@
 #'   `ci_fmt` compose the resulting strings.
 #'   Numeric source columns without a formatter are rounded to `estimate_digits`;
 #'   whole numbers are shown without decimals.
+#' @param cell_formatters Optional named list of functions applied to displayed
+#'   cell text after numeric formatting. Use table column names, e.g.
+#'   `list(term = function(x) stringr::str_wrap(x, 20))` for row labels.
+#'   Each function receives nonempty character labels for its column and must
+#'   return one value per label. Grouped estimates are formatted individually.
 #' @param reference_text Text shown in estimate cells for reference rows.
 #' @param text_size Text size for table contents. Defaults to `3.2`.
 #' @param header_text_size Header text size for table column labels. Defaults
@@ -334,10 +319,13 @@
 #'   p,
 #'   position = "left",
 #'   columns = c("term", "n", "estimate", "p"),
+#'   tab_spanner = list(Results = c("estimate", "p")),
+#'   align = c("left", "right", "center", "right"),
 #'   estimate_label = "Beta"
 #' )
 #'
-#' ggforestplot(coefs, n = "sample_size", p.value = "p_value") +
+#' # Show significance stars on the points only.
+#' ggforestplot(coefs, n = "sample_size", p.value = "p_value", sig_stars = TRUE) +
 #'   add_forest_table(
 #'     position = "right",
 #'     columns = c("term", "n", "estimate", "p"),
@@ -386,7 +374,14 @@ add_forest_table <- function(plot = NULL,
                              row_header_text_size = NULL,
                              row_header_fontface = NULL,
                              row_header_family = NULL,
-                             row_header_colour = NULL) {
+                             row_header_colour = NULL,
+                             sig_stars = FALSE,
+                             align = NULL,
+                             align_headers = TRUE,
+                             cell_formatters = NULL,
+                             tab_spanner = NULL) {
+  validate_align_headers(align_headers)
+  validate_sig_stars(sig_stars)
   text_style <- forest_text_settings(
     text_size = text_size,
     header_text_size = header_text_size,
@@ -430,6 +425,9 @@ add_forest_table <- function(plot = NULL,
 
   adder <- structure(
     list(
+      align = align,
+      align_headers = align_headers,
+      tab_spanner = tab_spanner,
       position = position,
       columns = columns,
       term_header = term_header,
@@ -437,14 +435,16 @@ add_forest_table <- function(plot = NULL,
       events_header = events_header,
       estimate_label = estimate_label,
       p_header = p_header,
-      column_labels = column_labels,
+      column_labels = capture_column_labels(rlang::enquo(column_labels)),
       digits = digits,
       estimate_digits = estimate_digits,
       interval_digits = interval_digits,
       p_digits = p_digits,
       estimate_fmt = estimate_fmt,
       ci_fmt = ci_fmt,
+      sig_stars = sig_stars,
       formatters = formatters,
+      cell_formatters = cell_formatters,
       reference_text = reference_text,
       text_style = text_style,
       striped_rows = striped_rows,

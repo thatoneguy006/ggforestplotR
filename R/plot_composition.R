@@ -55,45 +55,21 @@ wrap_forest_composition <- function(panels, widths, plot) {
   out
 }
 
-#' Combine a forest plot with one table on either side.
-#'
-#' Each table panel receives its own measured content width; the forest plot
-#' receives `plot_width`.
-#'
-#' @param plot The forest plot (ggplot2 object).
-#' @param left_table Left-side table plot, or NULL if none.
-#' @param right_table Right-side table plot, or NULL if none.
-#' @param left_spec Left table_spec (needs `content_width`), or NULL.
-#' @param right_spec Right table_spec (needs `content_width`), or NULL.
-#' @param plot_width Width ratio for the forest plot panel.
-#' @keywords internal
-#' @noRd
-combine_split_forest_plot <- function(plot,
-                                      left_table = NULL,
-                                      right_table = NULL,
-                                      left_spec = NULL,
-                                      right_spec = NULL,
-                                      plot_width = 2.5) {
-  left_w <- if (!is.null(left_spec)) left_spec$content_width else 0
-  right_w <- if (!is.null(right_spec)) right_spec$content_width else 0
-
-  panels <- list()
-  widths <- numeric()
-
-  if (!is.null(left_table)) {
-    panels <- c(panels, list(left_table))
-    widths <- c(widths, left_w)
+forest_table_state <- function(plot, adder) {
+  if (!inherits(plot, "ggplot")) {
+    abort_forest(
+      "`plot` must be a ggplot object created by `ggforestplot()`.",
+      class = "ggforestplotR_invalid_table"
+    )
   }
-
-  panels <- c(panels, list(plot))
-  widths <- c(widths, plot_width)
-
-  if (!is.null(right_table)) {
-    panels <- c(panels, list(right_table))
-    widths <- c(widths, right_w)
+  state <- plot$ggforestplotR_state
+  if (is.null(state)) {
+    abort_forest(
+      sprintf("`plot` must be created by `ggforestplot()` before calling `%s()`.", adder),
+      class = "ggforestplotR_invalid_table"
+    )
   }
-
-  wrap_forest_composition(panels, widths = widths, plot = plot)
+  state
 }
 
 #' Convenience wrapper for single-table layouts (table on one side only).

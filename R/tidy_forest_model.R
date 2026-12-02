@@ -321,211 +321,63 @@ tidy_forest_model_impl <- function(model,
   out
 }
 
-model_as_forest_data <- function(data,
-                                 conf.int = TRUE,
-                                 conf.level = 0.95,
-                                 exponentiate = NULL,
-                                 intercept = FALSE,
-                                 term_labels = NULL,
-                                 sort_terms = c("none", "descending", "ascending"),
-                                 source_package = NULL,
-                                 subgroup = NULL,
-                                 focal = NULL,
-                                 p_method = c("overall", "level"),
-                                 ...) {
-  rlang::check_dots_empty(call = rlang::caller_env())
-  tidy_forest_model_impl(
-    model = data,
-    conf.int = conf.int,
-    conf.level = conf.level,
-    exponentiate = exponentiate,
-    intercept = intercept,
-    term_labels = term_labels,
-    sort_terms = sort_terms,
-    source_package = source_package,
-    subgroup = subgroup,
-    focal = focal,
-    p_method = p_method
-  )
-}
-
-#' @rdname as_forest_data
-#' @export
-as_forest_data.lm <- function(data, ..., conf.int = TRUE, conf.level = 0.95,
-                              exponentiate = NULL, intercept = FALSE,
-                              term_labels = NULL,
-                              sort_terms = c("none", "descending", "ascending"),
-                              subgroup = NULL, focal = NULL,
-                              p_method = c("overall", "level")) {
-  model_as_forest_data(
-    data,
-    conf.int = conf.int,
-    conf.level = conf.level,
-    exponentiate = exponentiate,
-    intercept = intercept,
-    term_labels = term_labels,
-    sort_terms = sort_terms,
-    subgroup = subgroup,
-    focal = focal,
-    p_method = p_method,
-    source_package = "stats",
-    ...
-  )
-}
-
-#' @rdname as_forest_data
-#' @export
-as_forest_data.glm <- function(data, ..., conf.int = TRUE, conf.level = 0.95,
-                               exponentiate = NULL, intercept = FALSE,
-                               term_labels = NULL,
-                               sort_terms = c("none", "descending", "ascending"),
-                               subgroup = NULL, focal = NULL,
-                               p_method = c("overall", "level")) {
-  model_as_forest_data(
-    data,
-    conf.int = conf.int,
-    conf.level = conf.level,
-    exponentiate = exponentiate,
-    intercept = intercept,
-    term_labels = term_labels,
-    sort_terms = sort_terms,
-    subgroup = subgroup,
-    focal = focal,
-    p_method = p_method,
-    source_package = "stats",
-    ...
-  )
-}
-
-#' @rdname as_forest_data
-#' @export
-as_forest_data.coxph <- function(data, ..., conf.int = TRUE, conf.level = 0.95,
-                                 exponentiate = NULL, intercept = FALSE,
-                                 term_labels = NULL,
-                                 sort_terms = c("none", "descending", "ascending"),
-                                 subgroup = NULL, focal = NULL,
-                                 p_method = c("overall", "level")) {
-  model_as_forest_data(
-    data,
-    conf.int = conf.int,
-    conf.level = conf.level,
-    exponentiate = exponentiate,
-    intercept = intercept,
-    term_labels = term_labels,
-    sort_terms = sort_terms,
-    subgroup = subgroup,
-    focal = focal,
-    p_method = p_method,
-    source_package = "survival",
-    ...
-  )
-}
-
-#' @rdname as_forest_data
-#' @export
-as_forest_data.merMod <- function(data, ..., conf.int = TRUE, conf.level = 0.95,
-                                  exponentiate = NULL, intercept = FALSE,
-                                  term_labels = NULL,
-                                  sort_terms = c("none", "descending", "ascending"),
-                                  subgroup = NULL, focal = NULL,
-                                  p_method = c("overall", "level")) {
-  model_as_forest_data(
-    data,
-    conf.int = conf.int,
-    conf.level = conf.level,
-    exponentiate = exponentiate,
-    intercept = intercept,
-    term_labels = term_labels,
-    sort_terms = sort_terms,
-    subgroup = subgroup,
-    focal = focal,
-    p_method = p_method,
-    source_package = "lme4",
-    ...
-  )
-}
-
-#' @rdname as_forest_data
-#' @export
-as_forest_data.lme <- function(data, ..., conf.int = TRUE, conf.level = 0.95,
-                               exponentiate = NULL, intercept = FALSE,
-                               term_labels = NULL,
-                               sort_terms = c("none", "descending", "ascending"),
-                               subgroup = NULL, focal = NULL,
-                               p_method = c("overall", "level")) {
-  model_as_forest_data(
-    data,
-    conf.int = conf.int,
-    conf.level = conf.level,
-    exponentiate = exponentiate,
-    intercept = intercept,
-    term_labels = term_labels,
-    sort_terms = sort_terms,
-    subgroup = subgroup,
-    focal = focal,
-    p_method = p_method,
-    source_package = "nlme",
-    ...
-  )
-}
-
-#' @rdname as_forest_data
-#' @export
-as_forest_data.glmmTMB <- function(data, ..., conf.int = TRUE, conf.level = 0.95,
-                                   exponentiate = NULL, intercept = FALSE,
-                                   term_labels = NULL,
-                                   sort_terms = c("none", "descending", "ascending"),
-                                   subgroup = NULL, focal = NULL,
-                                   p_method = c("overall", "level")) {
-  model_as_forest_data(
-    data,
-    conf.int = conf.int,
-    conf.level = conf.level,
-    exponentiate = exponentiate,
-    intercept = intercept,
-    term_labels = term_labels,
-    sort_terms = sort_terms,
-    subgroup = subgroup,
-    focal = focal,
-    p_method = p_method,
-    source_package = "glmmTMB",
-    ...
-  )
-}
-
-#' @rdname as_forest_data
-#' @export
-as_forest_data.default <- function(data, ..., conf.int = TRUE, conf.level = 0.95,
-                                   exponentiate = NULL, intercept = FALSE,
-                                   term_labels = NULL,
-                                   sort_terms = c("none", "descending", "ascending"),
-                                   subgroup = NULL, focal = NULL,
-                                   p_method = c("overall", "level")) {
-  if (is.null(data) || is.atomic(data) || is.function(data)) {
-    abort_forest(
-      sprintf(
-        "`data` must be a data frame or a fitted model object, not %s.",
-        paste0("<", class(data)[[1L]], ">")
-      ),
-      class = "ggforestplotR_invalid_model"
+# These S3 methods share a signature and differ only in model provenance.
+model_forest_method <- function(source_package) {
+  force(source_package)
+  function(data, ..., conf.int = TRUE, conf.level = 0.95,
+           exponentiate = NULL, intercept = FALSE, term_labels = NULL,
+           sort_terms = c("none", "descending", "ascending"),
+           subgroup = NULL, focal = NULL, p_method = c("overall", "level")) {
+    if (is.null(source_package) && (is.null(data) || is.atomic(data) || is.function(data))) {
+      abort_forest(
+        sprintf("`data` must be a data frame or a fitted model object, not <%s>.", class(data)[[1L]]),
+        class = "ggforestplotR_invalid_model"
+      )
+    }
+    rlang::check_dots_empty()
+    tidy_forest_model_impl(
+      model = data,
+      conf.int = conf.int,
+      conf.level = conf.level,
+      exponentiate = exponentiate,
+      intercept = intercept,
+      term_labels = term_labels,
+      sort_terms = sort_terms,
+      source_package = source_package,
+      subgroup = subgroup,
+      focal = focal,
+      p_method = p_method
     )
   }
-
-  model_as_forest_data(
-    data,
-    conf.int = conf.int,
-    conf.level = conf.level,
-    exponentiate = exponentiate,
-    intercept = intercept,
-    term_labels = term_labels,
-    sort_terms = sort_terms,
-    subgroup = subgroup,
-    focal = focal,
-    p_method = p_method,
-    source_package = NULL,
-    ...
-  )
 }
+
+#' @rdname as_forest_data
+#' @export
+as_forest_data.lm <- model_forest_method("stats")
+
+#' @rdname as_forest_data
+#' @export
+as_forest_data.glm <- as_forest_data.lm
+
+#' @rdname as_forest_data
+#' @export
+as_forest_data.coxph <- model_forest_method("survival")
+
+#' @rdname as_forest_data
+#' @export
+as_forest_data.merMod <- model_forest_method("lme4")
+
+#' @rdname as_forest_data
+#' @export
+as_forest_data.lme <- model_forest_method("nlme")
+
+#' @rdname as_forest_data
+#' @export
+as_forest_data.glmmTMB <- model_forest_method("glmmTMB")
+
+#' @rdname as_forest_data
+#' @export
+as_forest_data.default <- model_forest_method(NULL)
 
 # Effect scales and confidence levels
 

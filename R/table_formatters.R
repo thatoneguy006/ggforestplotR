@@ -190,7 +190,8 @@ format_forest_estimates <- function(estimate, conf.low, conf.high,
                                     align_groups = FALSE,
                                     estimate_formatter = NULL,
                                     conf_low_formatter = NULL,
-                                    conf_high_formatter = NULL) {
+                                    conf_high_formatter = NULL,
+                                    stars = NULL) {
   digits <- resolve_table_digits(
     digits = digits,
     estimate_digits = estimate_digits,
@@ -208,6 +209,10 @@ format_forest_estimates <- function(estimate, conf.low, conf.high,
 
   estimate_text <- apply_table_formatter(estimate, estimate_formatter,
     function(x) sprintf(paste0("%.", digits$estimate_digits, "f"), x), "estimate")
+  if (!is.null(stars)) {
+    visible <- !is.na(estimate_text) & nzchar(estimate_text)
+    estimate_text[visible] <- paste0(estimate_text[visible], stars[visible])
+  }
   conf_low_text <- apply_table_formatter(conf.low, conf_low_formatter,
     function(x) sprintf(paste0("%.", digits$interval_digits, "f"), x), "conf.low")
   conf_high_text <- apply_table_formatter(conf.high, conf_high_formatter,
