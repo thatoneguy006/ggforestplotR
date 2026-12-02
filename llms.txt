@@ -1,7 +1,5 @@
 # ggforestplotR ![](reference/figures/ggforestplotR_favicon.png)
 
-------------------------------------------------------------------------
-
 ## Overview
 
 `ggforestplotR` provides a `ggplot2`-first workflow for building forest
@@ -18,10 +16,13 @@ install.packages("ggforestplotR")
 
 ### Development
 
+You can install the development version of ggforestplotR from
+[GitHub](https://github.com/) with:
+
 ``` r
 
-#install.packages("remotes")
-remotes::install_github("thatoneguy006/ggforestplotR")
+# install.packages("pak")
+pak::pak("thatoneguy006/ggforestplotR")
 ```
 
 ## Supported workflows
@@ -33,7 +34,7 @@ remotes::install_github("thatoneguy006/ggforestplotR")
 
 Both workflows are converted to a validated `forest_data` object before
 plotting. This object records the effect scale, confidence level,
-reference value, and source provenance independently of the fitted-model
+reference value, and data origin independently of the fitted-model
 class.
 
 ## Basic example
@@ -60,7 +61,7 @@ ggforestplot(
 )
 ```
 
-![](reference/figures/README-forestplot-example.png)
+![](reference/figures/README-basic-example-1.png)
 
 ## Add a summary table
 
@@ -74,7 +75,7 @@ ggforestplot(
   add_forest_table()
 ```
 
-![](reference/figures/README-forestplot-table-example.png)
+![](reference/figures/README-summary-table-1.png)
 
 ## Add a split summary table
 
@@ -88,7 +89,7 @@ ggforestplot(
   add_split_table()
 ```
 
-![](reference/figures/README-forestplot-split-table-example.png)
+![](reference/figures/README-split-table-1.png)
 
 ## Learn more
 
@@ -97,6 +98,8 @@ ggforestplot(
   <https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-get-started.html>
 - Plot & Table customization:
   <https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-plot-customization.html>
+- Working with fitted models:
+  [`vignette("ggforestplotR-fitted-models", package = "ggforestplotR")`](https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-fitted-models.md)
 - Data helpers:
   <https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-data-helpers.html>
 
@@ -104,11 +107,16 @@ ggforestplot(
 
 - [`ggforestplot()`](https://thatoneguy006.github.io/ggforestplotR/reference/ggforestplot.md)
   builds the plotting panel from a data frame or supported model object.
+- [`forest_theme()`](https://thatoneguy006.github.io/ggforestplotR/reference/forest_theme.md)
+  coordinates plot typography and table text styling.
 - [`add_forest_table()`](https://thatoneguy006.github.io/ggforestplotR/reference/add_forest_table.md)
   attaches a summary table to the left or right side of the plot.
 - [`add_split_table()`](https://thatoneguy006.github.io/ggforestplotR/reference/add_split_table.md)
   creates a more traditional forestplot layout with table columns on
   both sides of the plot.
+- [`add_favors()`](https://thatoneguy006.github.io/ggforestplotR/reference/add_favors.md)
+  creates left/right arrows to indicate relative effects of
+  increase/decrease.
 - [`bind_forest_models()`](https://thatoneguy006.github.io/ggforestplotR/reference/bind_forest_models.md)
   binds output from several models for grouped plotting.
 - [`as_forest_data()`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data.md)
@@ -127,6 +135,8 @@ Main plotting functions for forest plot creation and composition.
 
 - [`ggforestplot()`](https://thatoneguy006.github.io/ggforestplotR/reference/ggforestplot.md)
   : Draw a ggplot2 forest plot
+- [`forest_theme()`](https://thatoneguy006.github.io/ggforestplotR/reference/forest_theme.md)
+  : Style a forest plot and its tables
 - [`add_forest_table()`](https://thatoneguy006.github.io/ggforestplotR/reference/add_forest_table.md)
   : Add a summary table to a forest plot
 - [`add_split_table()`](https://thatoneguy006.github.io/ggforestplotR/reference/add_split_table.md)
@@ -147,7 +157,33 @@ Helpers for standardizing coefficient data and tidying model outputs.
 - [`bind_forest_models()`](https://thatoneguy006.github.io/ggforestplotR/reference/bind_forest_models.md)
   : Bind multiple model summaries for a grouped forest plot
 
+## Post-Estimation and Summary Tables
+
+Methods for results that already contain estimates and confidence
+intervals.
+
+- [`as_forest_data(`*`<comparisons>`*`)`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_marginaleffects.md)
+  [`as_forest_data(`*`<predictions>`*`)`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_marginaleffects.md)
+  [`as_forest_data(`*`<slopes>`*`)`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_marginaleffects.md)
+  [`as_forest_data(`*`<hypotheses>`*`)`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_marginaleffects.md)
+  : Convert marginaleffects results to forest data
+- [`as_forest_data(`*`<emmGrid>`*`)`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_emmeans.md)
+  [`as_forest_data(`*`<summary_emm>`*`)`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_emmeans.md)
+  [`as_forest_data(`*`<emm_list>`*`)`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_emmeans.md)
+  : Convert emmeans results to forest data
+- [`as_forest_data(`*`<gtsummary>`*`)`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_gtsummary.md)
+  : Convert gtsummary regression tables to forest data
+- [`as_forest_data(`*`<parameters_model>`*`)`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_parameters.md)
+  : Convert parameters tables to forest data
+
 # Articles
+
+### Gallery
+
+- [Gallery](https://thatoneguy006.github.io/ggforestplotR/articles/gallery.md):
+
+  Eleven forest tables recreated from individual clinical trials and a
+  prospective cohort.
 
 ### Get Started
 
@@ -159,7 +195,12 @@ Helpers for standardizing coefficient data and tidying model outputs.
 - [Customize Forest Plots and
   Tables](https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-plot-customization.md):
 
-### Data Helpers
+### Working with Fitted Models
 
-- [Prepare Forest Data with Helper
-  Functions](https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-data-helpers.md):
+- [Working with Fitted
+  Models](https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-fitted-models.md):
+
+### Preparing Forest Data
+
+- [Preparing Forest
+  Data](https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-data-helpers.md):

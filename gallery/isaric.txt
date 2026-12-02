@@ -1,0 +1,16 @@
+label|category|estimate|low|high|p_text
+Age on admission (years)|<50|1|||
+ |50–59|2.63|2.06|3.35|<0.001
+ |60–69|4.99|3.99|6.25|<0.001
+ |70–79|8.51|6.85|10.57|<0.001
+ |≥80|11.09|8.93|13.77|<0.001
+Sex at birth|Female|0.81|0.75|0.86|<0.001
+Chronic cardiac disease|Yes|1.16|1.08|1.24|<0.001
+Chronic pulmonary disease|Yes|1.17|1.09|1.27|<0.001
+Chronic kidney disease|Yes|1.28|1.18|1.39|<0.001
+Diabetes|Yes|1.06|0.99|1.14|0.087
+Obesity|Yes|1.33|1.19|1.49|<0.001
+Chronic neurological disorder|Yes|1.17|1.06|1.29|0.001
+Dementia|Yes|1.40|1.28|1.52|<0.001
+Malignancy|Yes|1.13|1.02|1.24|0.017
+Moderate/severe liver disease|Yes|1.51|1.21|1.88|<0.001

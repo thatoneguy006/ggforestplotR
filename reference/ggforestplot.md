@@ -50,7 +50,8 @@ ggforestplot(
   p_method = c("overall", "level"),
   row_type = NULL,
   ref_color = NULL,
-  separator_line_size = NULL
+  separator_line_size = NULL,
+  sig_stars = FALSE
 )
 ```
 
@@ -58,8 +59,15 @@ ggforestplot(
 
 - data:
 
-  Either a tidy coefficient data frame or a model object supported by
-  [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html).
+  A tidy coefficient data frame, a fitted model supported by
+  [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html), or
+  a result object with its own estimates and intervals, such as output
+  from `marginaleffects`, `emmeans`, `gtsummary`, or `parameters`. See
+  the supported inputs in
+  [`as_forest_data()`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data.md).
+  For result objects, `group`, `facet`, and `subgroup` map their
+  identifier columns where the method supports it, and `conf.level` is
+  only forwarded when supplied.
 
 - term:
 
@@ -152,7 +160,12 @@ ggforestplot(
 
 - point_shape:
 
-  Shape used for coefficient markers.
+  A fixed marker shape or the name of a source column. A matching column
+  name takes precedence over a fixed character shape. Numeric columns
+  use shape codes from 0 to 25 directly. Character and factor columns
+  use a discrete shape scale, which can be customized with
+  [`ggplot2::scale_shape_manual()`](https://ggplot2.tidyverse.org/reference/scale_manual.html).
+  Supply a shape value on every estimate and summary row.
 
 - linewidth:
 
@@ -272,9 +285,7 @@ ggforestplot(
   `"estimate"` and `"summary"` rows draw points and intervals;
   `"reference"`, `"header"`, and `"spacer"` rows occupy display space
   without geometry. Existing `forest_data` objects define this
-  internally. Summary rows are currently drawn with the same point and
-  interval geometry as estimate rows; the row type is recorded for
-  tables and downstream styling.
+  internally. Use `point_shape` to distinguish summary markers.
 
 - ref_color:
 
@@ -283,6 +294,13 @@ ggforestplot(
 - separator_line_size:
 
   Deprecated. Use `separator_linewidth` instead.
+
+- sig_stars:
+
+  Logical. If TRUE, draw stars above estimate and summary points using
+  their unrounded p-values: `***` for p \< 0.001, `**` for p \< 0.01,
+  and `*` for p \< 0.05. Missing p-values and overall subgroup tests
+  receive no stars. Tables have their own `sig_stars` setting.
 
 ## Value
 

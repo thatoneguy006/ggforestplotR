@@ -94,7 +94,9 @@ tabled_coefs <- data.frame(
 ggforestplot(tabled_coefs, striped_rows = TRUE) +
   add_forest_table(
     position = "left",
-    column_labels = c("term" = "Variable", "sample_size" = "N", "estimate" = "Beta (95% CI)"),
+    column_labels = c("term" = "Variable", 
+                      "sample_size" = "N", 
+                      "estimate" = "Beta (95% CI)"),
     columns = c("term", "sample_size", "estimate"),
     estimate_digits = 2,
     interval_digits = 3
@@ -143,11 +145,13 @@ ggforestplot(fit, sort_terms = "descending",
 
 ## Next articles
 
-For more detail, see:
-
-- `ggforestplotR-plot-customization` for enhanced customization of the
-  plots and summary tables.
-- `ggforestplotR-data-helpers` for the `forest_data` contract,
-  [`as_forest_data()`](https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data.md),
-  and
-  [`forest_metadata()`](https://thatoneguy006.github.io/ggforestplotR/reference/forest_metadata.md).
+- [Customize Forest Plots and
+  Tables](https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-plot-customization.md)
+  for appearance, table formatting, layout, and export.
+- [Working with Fitted
+  Models](https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-fitted-models.md)
+  for supported models, effect scales, comparisons, and subgroup
+  effects.
+- [Preparing Forest
+  Data](https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-data-helpers.md)
+  for custom mappings, metadata, and structured rows.

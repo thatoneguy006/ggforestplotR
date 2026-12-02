@@ -2,10 +2,12 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  articles/gallery: gallery.html
   ggforestplotR-data-helpers: ggforestplotR-data-helpers.html
+  ggforestplotR-fitted-models: ggforestplotR-fitted-models.html
   ggforestplotR-get-started: ggforestplotR-get-started.html
   ggforestplotR-plot-customization: ggforestplotR-plot-customization.html
-last_built: 2026-11-04T01:48Z
+last_built: 2026-12-02T01:46Z
 urls:
   reference: https://thatoneguy006.github.io/ggforestplotR/reference
   article: https://thatoneguy006.github.io/ggforestplotR/articles

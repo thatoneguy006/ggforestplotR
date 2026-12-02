@@ -1,8 +1,11 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/404.html</loc></url>
+<url><loc>https://thatoneguy006.github.io/ggforestplotR/CONTRIBUTING.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/LICENSE-text.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/LICENSE.html</loc></url>
+<url><loc>https://thatoneguy006.github.io/ggforestplotR/articles/gallery.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-data-helpers.html</loc></url>
+<url><loc>https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-fitted-models.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-get-started.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/articles/ggforestplotR-plot-customization.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/articles/index.html</loc></url>
@@ -13,8 +16,13 @@
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/add_forest_table.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/add_split_table.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data.html</loc></url>
+<url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_emmeans.html</loc></url>
+<url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_gtsummary.html</loc></url>
+<url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_marginaleffects.html</loc></url>
+<url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/as_forest_data_parameters.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/bind_forest_models.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/forest_metadata.html</loc></url>
+<url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/forest_theme.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/ggforestplot.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/ggforestplotR-package.html</loc></url>
 <url><loc>https://thatoneguy006.github.io/ggforestplotR/reference/index.html</loc></url>
